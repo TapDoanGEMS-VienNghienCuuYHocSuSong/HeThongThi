@@ -1,0 +1,5 @@
+_site/
+*.gs
+*.xlsx
+*.csv
+.env
