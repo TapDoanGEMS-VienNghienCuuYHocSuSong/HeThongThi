@@ -1,13 +1,22 @@
-# Tự dựng và đăng trang thi lên GitHub Pages mỗi khi nhánh main thay đổi.
+# Dựng trang thi và ghi kết quả vào gốc nhánh main (index.html, level-1/ … level-6/).
+# Chạy được với cả hai cách cài GitHub Pages:
+#   • Settings → Pages → "Deploy from a branch" (main / root)  → dùng các tệp đã ghi vào gốc nhánh.
+#   • Settings → Pages → "GitHub Actions"                       → dùng công việc deploy bên dưới.
 name: Đăng trang thi lên GitHub Pages
 
 on:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'config/**'
+      - 'assets/**'
+      - 'tools/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -25,7 +34,16 @@ jobs:
           python-version: '3.12'
       - name: Dựng trang (gắn đường link Apps Script từ config/script-urls.json)
         run: python3 tools/build.py
+      - name: Ghi trang đã dựng vào gốc nhánh main
+        run: |
+          for d in level-1 level-2 level-3 level-4 level-5 level-6; do rm -rf "$d"; cp -r "_site/$d" .; done
+          cp _site/index.html _site/404.html _site/.nojekyll .
+          git add index.html 404.html .nojekyll level-*/
+          if git diff --cached --quiet; then echo "Trang đã mới nhất."; exit 0; fi
+          git -c user.name="LIMES Pages" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Dựng lại trang thi"
+          git push
       - uses: actions/configure-pages@v5
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -33,6 +51,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

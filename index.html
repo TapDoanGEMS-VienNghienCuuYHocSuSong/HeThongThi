@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hệ thống thi tốt nghiệp · Viện Nghiên Cứu Y Học Sự Sống</title>
+  <meta name="description" content="Trang thi tốt nghiệp Level 1 – Level 6 của Viện Nghiên Cứu Y Học Sự Sống.">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--blue:#1C00CC;--sea:#0875bc;--gold:#D7AE4D;--ink:#173454;--muted:#5a7288;--pale:#ecf8ff;--line:#d5eaf6;--card:#ffffff;--bg:#eef6fc;
+      --ok:#2f9e44;--ok-bg:#e7f7ee;--warn:#b26a00;--warn-bg:#fff4dc;--off:#7a8b9b;--off-bg:#eef2f5;--bad:#c92a2a;--bad-bg:#fff0ef}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:'Asap',Arial,sans-serif;line-height:1.5}
+    .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+    header{background:linear-gradient(160deg,#0f3f74 0%,#0b315a 60%,#071f3b 100%);color:#fff;padding:32px 0 56px;text-align:center;border-bottom:5px solid var(--gold)}
+    header img{width:92px;height:92px;border-radius:50%;background:#fff;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+    .kicker{margin:14px 0 4px;font-size:13px;font-weight:800;letter-spacing:.12em;color:#ffd76a}
+    h1{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.2;font-weight:800}
+    .lead{margin:10px auto 0;max-width:620px;color:#d6e6f5;font-size:16px}
+    main{margin-top:-32px;padding-bottom:40px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:0 10px 28px rgba(11,49,90,.08);display:flex;flex-direction:column;gap:10px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .lv{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--sea)}
+    .card h2{margin:0;font-size:20px;line-height:1.3;color:var(--blue)}
+    .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;white-space:nowrap}
+    .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+    .chip.ok{color:var(--ok);background:var(--ok-bg)}.chip.wait{color:var(--warn);background:var(--warn-bg)}
+    .chip.off{color:var(--off);background:var(--off-bg)}.chip.bad{color:var(--bad);background:var(--bad-bg)}
+    .go{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--blue);
+      background-image:linear-gradient(180deg,#2a3cff,var(--blue));color:#fff;font-weight:800;font-size:16px;text-decoration:none}
+    .go:focus-visible,.zalo:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+    .go[aria-disabled="true"]{background:#c8d3dd;background-image:none;color:#55687a;pointer-events:none}
+    .help{margin-top:22px;background:#0b315a;color:#dbe9f6;border-radius:18px;padding:20px;text-align:center}
+    .help h3{margin:0 0 4px;color:#fff;font-size:18px}
+    .help p{margin:0 0 14px;font-size:14.5px}
+    .zalo{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#0068ff;border:2px solid #0068ff;border-radius:999px;padding:8px 22px 8px 14px;font-weight:800;text-decoration:none}
+    .zalo img{width:30px;height:31px}
+    footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 28px}
+    @media (max-width:420px){header{padding:24px 0 48px}.card{padding:16px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img src="assets/logo.png" alt="Logo Viện Nghiên Cứu Y Học Sự Sống" width="92" height="92">
+      <p class="kicker">VIỆN NGHIÊN CỨU Y HỌC SỰ SỐNG</p>
+      <h1>Hệ thống thi tốt nghiệp</h1>
+      <p class="lead">Chọn đúng Level của khóa học để vào trang thi. Kết quả, email xác nhận và giấy chứng nhận dùng chung hệ thống với trang thi trên Google Sites.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="grid" id="levels" aria-live="polite"></div>
+    <section class="help">
+      <h3>Cần hỗ trợ?</h3>
+      <p>Gặp lỗi khi thi, nộp video hay nhận giấy chứng nhận, Quý học viên nhắn BTC qua Zalo OA của Viện.</p>
+      <a class="zalo" href="https://zalo.me/3283218464434473668" target="_blank" rel="noopener"><img src="assets/zalo.png" alt="">Nhắn Zalo OA của Viện</a>
+    </section>
+  </main>
+  <footer>© Viện Nghiên Cứu Y Học Sự Sống · Nội dung bài thi mang tính giáo dục, không thay thế chẩn đoán và điều trị của bác sĩ.</footer>
+  <script>
+    const LEVELS=[{"n": 1, "url": "https://script.google.com/macros/s/AKfycbx1y8a0fsILI_jGJTvd-ozK7zfg2xGXodLTrAFJ8giw8ydoCGtrxaJ1aW23LiIZ6rPREw/exec", "course": "Nguyên Lý Vận Hành Cơ Thể Người"}, {"n": 2, "url": "https://script.google.com/macros/s/AKfycbwr-GJTKV1-pGi3DI-lMnqzZvxuFGJWhCUmZtRgblEwESQx6-hpKF6dPugv8ofcRDuB/exec", "course": "Đọc Vị Chính Mình"}, {"n": 3, "url": "https://script.google.com/macros/s/AKfycbw1-WUlX9ED04n5UxsZtEPKiNNFauMQAyOiRLYqCdM9a1IKkffr3JYshdfPxPQbtnz0/exec", "course": "Y Học Thường Thức Theo Y Học Sự Sống"}, {"n": 4, "url": "https://script.google.com/macros/s/AKfycbwPStKsui-0i_0Fl_G-N4lj91AohjU1UcrJlD7D-UKAFXD_e-rk3P0YaKQ11SIT-F08Ug/exec", "course": "Huấn Luyện Viên Y Học Sự Sống"}, {"n": 5, "url": "", "course": "Huấn Luyện Viên Chuyên Sâu"}, {"n": 6, "url": "", "course": "Thầy Thuốc Tỉnh Thức"}];
+    const box=document.getElementById('levels');
+    const STATUS={ok:['ok','Sẵn sàng'],wait:['wait','Đang kiểm tra…'],off:['off','Chưa mở'],bad:['bad','Chưa kết nối được'],empty:['wait','Chưa có đề thi']};
+    LEVELS.forEach(lv=>{
+      const card=document.createElement('article');card.className='card';
+      card.innerHTML='<div class="top"><span class="lv">LEVEL '+lv.n+'</span><span class="chip" id="chip'+lv.n+'"></span></div>'+
+        '<h2></h2><a class="go" href="level-'+lv.n+'/">Vào trang thi Level '+lv.n+'</a>';
+      card.querySelector('h2').textContent=lv.course||('Bài thi tốt nghiệp Level '+lv.n);
+      if(!lv.url){card.querySelector('.go').setAttribute('aria-disabled','true');card.querySelector('.go').textContent='Chưa mở';}
+      box.append(card);setChip(lv.n,lv.url?'wait':'off');
+    });
+    function setChip(n,k){const c=document.getElementById('chip'+n);c.className='chip '+STATUS[k][0];c.textContent=STATUS[k][1];}
+    // Kiểm tra lần lượt từng máy chủ Apps Script (cùng tên hàm trả lời nên không chạy song song).
+    async function check(lv){
+      return new Promise(done=>{
+        const s=document.createElement('script');let finished=false;
+        const end=k=>{if(finished)return;finished=true;clearTimeout(t);s.remove();window.LIMES_HEALTH_CALLBACK=null;setChip(lv.n,k);done();};
+        const t=setTimeout(()=>end('bad'),20000);
+        window.LIMES_HEALTH_CALLBACK=d=>end(d&&d.ok&&d.level==='Level '+lv.n?(d.ready===false?'empty':'ok'):'bad');
+        s.onerror=()=>end('bad');s.src=lv.url+'?action=health&v='+Date.now();document.body.append(s);
+      });
+    }
+    (async()=>{for(const lv of LEVELS)if(lv.url)await check(lv);})();
+  </script>
+</body>
+</html>
