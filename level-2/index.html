@@ -175,6 +175,14 @@
     .intro-link{margin-top:8px;border:0;background:none;color:#075a91;font-weight:700;font-size:14px;text-decoration:underline;padding:4px}
     @media(max-height:560px){.intro-logo{display:none}.intro-facts li{padding:4px 6px;font-size:12.5px}.intro-pop h2{font-size:19px}}
     .intro-actions .v26-full.on{margin:8px auto 0;padding:9px 12px;font-size:14px}
+
+    /* v2.8: ô thông tin trong popup – mỗi ô một dòng, căn giữa cân đối */
+    .intro-facts li{white-space:nowrap;text-align:center;min-width:0;overflow:hidden}
+    .intro-facts li>span{display:block;white-space:nowrap}
+    .intro-facts li:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 3px)}
+    .intro-facts.one-col{grid-template-columns:1fr}.intro-facts.one-col li{padding-left:4px;padding-right:4px}
+    .intro-facts.one-col li:last-child:nth-child(odd){width:auto;justify-self:stretch}
+    .intro-note,.intro-small,.intro-course,.intro-pop h2{text-wrap:balance}
 </style>
 </head>
 <body>
@@ -351,7 +359,7 @@
     }
 
     /* ===== v2.3: BÁO LỖI CHO BTC – popup lưu ảnh lỗi + nhắn Zalo OA của Viện ===== */
-    const PAGE_VERSION_='v2.7.0';
+    const PAGE_VERSION_='v2.8.0';
     const ZALO_OA_URL='https://zalo.me/3283218464434473668',ZALO_LOGO='data:image/png;base64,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';
     let errHelp=null,errLast=null,errBlob=null;
     const errNeedsBtc_=m=>/\[Mã lỗi|Không kết nối|Chưa xử lý được|Máy chủ|mất kết nối|nhiều học viên|chưa lưu được|lỗi chưa xác định|Không tìm thấy hồ sơ|chưa có trong danh sách thành viên|Phiên thi đã hết hạn\. Vui lòng liên hệ/i.test(String(m||''));
@@ -974,6 +982,24 @@
       if(st&&sys&&!st.dataset.v27){st.dataset.v27='1';const s=()=>{st.textContent=sys.textContent;};new MutationObserver(s).observe(sys,{childList:true,characterData:true,subtree:true});s();}
       const full=document.getElementById('v26Full'),act=document.querySelector('#intro .intro-actions');
       if(full&&act)act.appendChild(full);
+    })();
+
+    // v2.8: mỗi ô thông tin một dòng – ô nào tràn thì chuyển 1 cột, vẫn tràn thì thu nhỏ chữ (tối thiểu 10px).
+    (function(){
+      const ul=document.querySelector('#intro .intro-facts');if(!ul)return;
+      const fit=()=>{
+        if(!ul.offsetParent)return;
+        const items=[...ul.querySelectorAll('li')];
+        items.forEach(li=>li.style.fontSize='');ul.classList.remove('one-col');
+        const over=li=>{const s=li.firstElementChild||li;return s.scrollWidth>li.clientWidth-8;};
+        const base=parseFloat(getComputedStyle(items[0]||ul).fontSize)||13.5;
+        const shrink=min=>{let size=base;while(items.some(over)&&size>min){size-=0.5;items.forEach(li=>li.style.fontSize=size+'px');}};
+        shrink(12.5);                                   // 2 cột: thu nhỏ nhẹ trước
+        if(items.some(over)){items.forEach(li=>li.style.fontSize='');ul.classList.add('one-col');shrink(10);}  // vẫn tràn → 1 cột
+      };
+      fit();addEventListener('resize',fit);
+      try{new MutationObserver(fit).observe(document.getElementById('intro'),{attributes:true,attributeFilter:['class']});}catch(_){}
+      if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
     })();
 </script>
 </body>
