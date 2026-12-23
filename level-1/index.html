@@ -291,7 +291,7 @@
       script.onerror=next;
       // Một trang đăng nhập hoặc HTML báo lỗi cũng có thể báo onload nhưng không gọi callback.
       script.onload=()=>setTimeout(next,150);
-      document.body.append(script);
+      limesFetchJsonp_(script.src,'LIMES_BRIDGE_CALLBACK').then(()=>setTimeout(next,50)).catch(()=>document.body.append(script));
     }
     window.LIMES_BRIDGE_CALLBACK=function(reply){
       if(acceptDiagnosticReply_(reply))return;
@@ -359,7 +359,7 @@
     }
 
     /* ===== v2.3: BÁO LỖI CHO BTC – popup lưu ảnh lỗi + nhắn Zalo OA của Viện ===== */
-    const PAGE_VERSION_='v2.8.1';
+    const PAGE_VERSION_='v2.8.2';
     const ZALO_OA_URL='https://zalo.me/3283218464434473668',ZALO_LOGO='data:image/png;base64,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';
     let errHelp=null,errLast=null,errBlob=null;
     const errNeedsBtc_=m=>/\[Mã lỗi|Không kết nối|Chưa xử lý được|Máy chủ|mất kết nối|nhiều học viên|chưa lưu được|lỗi chưa xác định|Không tìm thấy hồ sơ|chưa có trong danh sách thành viên|Phiên thi đã hết hạn\. Vui lòng liên hệ/i.test(String(m||''));
@@ -479,6 +479,17 @@
       if(reply.ok){diagnosticQueue.splice(0,job.count);saveDiagnostics_();if(diagnosticQueue.length)setTimeout(flushDiagnostics_,1000);}
       return true;
     }
+    // v2.8.2: gọi máy chủ KHÔNG kèm cookie Google (tránh lỗi 404 /macros/u/1/ khi trình duyệt đăng nhập nhiều tài khoản Google).
+    // Máy chủ trả "TÊN_HÀM({...});" → bóc phần JSON rồi gọi đúng hàm đó như thẻ <script> cũ.
+    function limesFetchJsonp_(url,callbackName){
+      if(typeof fetch!=='function')return Promise.reject(new Error('no fetch'));
+      return fetch(url,{credentials:'omit',cache:'no-store',redirect:'follow'}).then(r=>r.text()).then(text=>{
+        const i=text.indexOf(callbackName+'('),j=text.lastIndexOf(')');
+        if(i<0||j<=i)throw new Error('Phản hồi không đúng dạng');
+        const data=JSON.parse(text.slice(i+callbackName.length+1,j));
+        window[callbackName](data);return data;
+      });
+    }
     function flushDiagnostics_(){
       if(diagnosticJob||!scriptUrlReady||!diagnosticQueue.length||navigator.onLine===false)return;
       const id=crypto.randomUUID(),frame=document.createElement('iframe');frame.hidden=true;frame.name='limes_diagnostic_'+id;document.body.append(frame);
@@ -490,7 +501,8 @@
         let done=false;const watchdog=setTimeout(next,3500);
         function next(){if(done)return;done=true;clearTimeout(watchdog);script.remove();if(diagnosticJob===job)setTimeout(poll,1500);}
         script.onload=next;script.onerror=next;
-        script.src=SCRIPT_URL+'?action=reply&requestId='+encodeURIComponent(id)+'&v='+Date.now();document.body.append(script);
+        script.src=SCRIPT_URL+'?action=reply&requestId='+encodeURIComponent(id)+'&v='+Date.now();
+        limesFetchJsonp_(script.src,'LIMES_BRIDGE_CALLBACK').then(()=>setTimeout(next,50)).catch(()=>document.body.append(script));
       }
       const form=document.createElement('form');form.method='POST';form.action=SCRIPT_URL;form.target=frame.name;form.hidden=true;
       const input=document.createElement('input');input.type='hidden';input.name='payload';
@@ -498,8 +510,15 @@
       job.count=Math.min(3,diagnosticQueue.length);
       input.value=JSON.stringify({requestId:id,sessionKey,action:'diagnostic',diagnostics:diagnosticQueue.slice(0,job.count)});
       form.append(input);document.body.append(form);
-      try{form.submit();setTimeout(poll,1000);}catch(_){clearTimeout(job.timer);frame.remove();diagnosticJob=null;}
-      finally{setTimeout(()=>form.remove(),5000);}
+      const viaForm=()=>{if(diagnosticJob!==job)return;
+        try{form.submit();setTimeout(poll,1000);}catch(_){clearTimeout(job.timer);frame.remove();diagnosticJob=null;}
+        finally{setTimeout(()=>form.remove(),5000);}};
+      if(typeof fetch!=='function'){viaForm();return;}
+      fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'payload='+encodeURIComponent(input.value),credentials:'omit',redirect:'follow'})
+        .then(r=>r.json()).then(reply=>{
+          if(reply&&reply.requestId===id&&reply.pending){setTimeout(poll,1000);setTimeout(()=>form.remove(),100);return;}
+          if(!acceptDiagnosticReply_(reply))throw new Error('no');setTimeout(()=>form.remove(),100);
+        }).catch(viaForm);
     }
     let healthJob=null;
     // v2.0.1: thử kết nối lại tối đa 3 lần, cách nhau 2 rồi 4 giây.
@@ -518,7 +537,8 @@
       script.onerror=()=>fail('Không tải được phản hồi Web App. Kiểm tra đường dẫn /exec và quyền truy cập.');
       // v2.8.1: tải xong mà không gọi LIMES_HEALTH_CALLBACK → máy chủ trả về trang đăng nhập/trang lỗi, báo ngay.
       script.onload=()=>setTimeout(()=>fail('[NO_CALLBACK] Đường link máy chủ không trả về hệ thống thi (thường do Web App chưa đặt quyền truy cập "Bất kỳ ai", hoặc đường link /exec đã cũ/sai).'),2000);
-      script.src=SCRIPT_URL+'?action=health&v='+Date.now();document.body.append(script);
+      const healthUrl=SCRIPT_URL+'?action=health&v='+Date.now();
+      limesFetchJsonp_(healthUrl,'LIMES_HEALTH_CALLBACK').catch(()=>{if(healthJob===job){script.src=healthUrl;document.body.append(script);}});
       return promise;
     }
     window.LIMES_HEALTH_CALLBACK=function(data){
