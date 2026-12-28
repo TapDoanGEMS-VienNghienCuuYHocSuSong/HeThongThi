@@ -1,4 +1,4 @@
-/* LIMES Exam Web Chatbot Widget v2.2.0 — Trả lời theo câu hỏi (Supabase + YouTube) & tự động sửa lỗi trực tiếp qua Cloud Run */
+/* LIMES Exam Web Chatbot Widget v2.3.0 — Sửa mở thẳng Zalo OA & Hotline trên điện thoại / iframe Google Sites */
 (function () {
   'use strict';
   if (window.__LIMES_CHATBOT_LOADED__) return;
@@ -16,6 +16,8 @@
   var AUTOHEAL_WEB_URL = 'https://limes-autoheal-z573zhtvaq-as.a.run.app/api/web-chat';
   var IN_FRAME = false;
   try { IN_FRAME = window.self !== window.top; } catch (_) { IN_FRAME = true; }
+  var IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile|Zalo/i.test(navigator.userAgent || '');
+  var ZALO_TARGET = (IN_FRAME || IS_MOBILE) ? '_top' : '_blank';
 
   var KB_DATA = null;
   var KB_PROMISE = null;
@@ -267,12 +269,12 @@
     '#limes-cb-dock.lcb-inline .lcb-chat-pill{padding:9px 14px;font-size:13px;animation:none}' +
     '#limes-cb-dock.lcb-inline .lcb-fab-call{box-shadow:0 4px 12px rgba(242,68,35,.28);animation:none}' +
     '.lcb-fab-zalo{width:54px;height:54px;border-radius:50%;background:transparent;display:grid;place-items:center;' +
-      'text-decoration:none;transition:transform .18s ease}' +
+      'text-decoration:none;transition:transform .18s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}' +
     '.lcb-fab-zalo:hover{transform:scale(1.09)}' +
-    '.lcb-fab-zalo img{width:52px;height:52px;object-fit:contain;display:block;filter:drop-shadow(0 6px 14px rgba(0,104,255,.28))}' +
+    '.lcb-fab-zalo img{width:52px;height:52px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,104,255,.28))}' +
     '.lcb-fab-call{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#ff6a45 0%,#f24423 100%);color:#fff;' +
       'display:grid;place-items:center;text-decoration:none;box-shadow:0 0 0 7px rgba(242,68,35,.18),0 8px 20px rgba(242,68,35,.32);' +
-      'animation:lcbCallPulse 2.2s infinite;transition:transform .18s ease}' +
+      'animation:lcbCallPulse 2.2s infinite;transition:transform .18s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     '.lcb-fab-call:hover{transform:scale(1.08)}' +
     '.lcb-chat-row{display:flex;align-items:center;gap:10px;background:transparent;border:0;padding:0;cursor:pointer;outline:none}' +
     '.lcb-chat-pill{position:relative;background:linear-gradient(90deg,#2541f5 0%,#6352f8 100%);color:#fff;' +
@@ -388,10 +390,10 @@
   var dock = document.createElement('div');
   dock.id = 'limes-cb-dock';
   dock.innerHTML =
-    '<a class="lcb-fab-zalo" href="' + ZALO_URL + '" target="_blank" rel="noopener" aria-label="Nhắn Zalo OA Viện LIMES" title="Nhắn Zalo OA của Viện">' +
+    '<a class="lcb-fab-zalo" href="' + ZALO_URL + '" target="' + ZALO_TARGET + '" rel="noopener noreferrer" aria-label="Nhắn Zalo OA Viện LIMES" title="Nhắn Zalo OA của Viện">' +
       '<img src="../assets/zalo.png" alt="Zalo">' +
     '</a>' +
-    '<a class="lcb-fab-call" href="tel:' + HOTLINE_TEL + '" aria-label="Gọi Hotline ' + HOTLINE_DISPLAY + '" title="Hotline: ' + HOTLINE_DISPLAY + '">' +
+    '<a class="lcb-fab-call" href="tel:' + HOTLINE_TEL + '" target="_top" aria-label="Gọi Hotline ' + HOTLINE_DISPLAY + '" title="Hotline: ' + HOTLINE_DISPLAY + '">' +
       '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
         '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>' +
         '<path d="M14.05 2a9 9 0 0 1 8 7.94"/><path d="M14.05 6A5 5 0 0 1 18 10"/>' +
@@ -462,7 +464,7 @@
       }).join('') + '</div>';
     }
     var zaloHtml = showZalo
-      ? '<br><a class="lcb-zalo-cta" href="' + ZALO_URL + '" target="_blank" rel="noopener">💬 Nhắn Zalo OA của Viện</a>'
+      ? '<br><a class="lcb-zalo-cta" href="' + ZALO_URL + '" target="' + ZALO_TARGET + '" rel="noopener noreferrer">💬 Nhắn Zalo OA của Viện</a>'
       : '';
     var avatarHtml = sender === 'bot' ? '<img class="lcb-av" src="' + LOGO_URL + '" alt="">' : '';
     row.innerHTML =
