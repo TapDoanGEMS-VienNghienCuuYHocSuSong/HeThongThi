@@ -1,4 +1,4 @@
-/* LIMES Exam Web Chatbot Widget v1.6.0 — Tự chống chồng icon trong khung nhúng Google Sites & tối ưu mobile */
+/* LIMES Exam Web Chatbot Widget v2.0.0 — Tích hợp kho tri thức Supabase & 146 video YouTube */
 (function () {
   'use strict';
   if (window.__LIMES_CHATBOT_LOADED__) return;
@@ -12,8 +12,98 @@
   var HOTLINE_TEL = '0972972817';
   var HOTLINE_DISPLAY = '0972 972 817';
   var LOGO_URL = '../assets/favicon.png';
+  var KB_URL = '../assets/limes-kb.json?v=2.0';
   var IN_FRAME = false;
   try { IN_FRAME = window.self !== window.top; } catch (_) { IN_FRAME = true; }
+
+  var KB_DATA = null;
+  var KB_PROMISE = null;
+  var STOP_WORDS = {
+    la:1, gi:1, cho:1, hoi:1, ve:1, cua:1, co:1, khong:1, duoc:1, nhu:1, the:1, nao:1,
+    toi:1, em:1, con:1, minh:1, xin:1, hay:1, giup:1, muon:1, tim:1, xem:1, voi:1, va:1,
+    cac:1, nhung:1, mot:1, tai:1, sao:1, bi:1, khi:1, nay:1, do:1, o:1, dau:1, tren:1,
+    trong:1, de:1, ma:1, thi:1, a:1, nhe:1, nha:1, gui:1, link:1, video:1, youtube:1, bai:1, giang:1
+  };
+
+  function loadKb() {
+    if (KB_DATA) return Promise.resolve(KB_DATA);
+    if (!KB_PROMISE) {
+      KB_PROMISE = fetch(KB_URL)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d) {
+            (d.videos || []).forEach(function (v) { v._nt = norm(v.t); v._ns = norm(v.s); });
+            (d.docs || []).forEach(function (x) { x._nt = norm(x.t); x._ns = norm(x.s + ' ' + (x.g || []).join(' ')); });
+            (d.faqs || []).forEach(function (f) { f._nq = norm(f.q); f._na = norm(f.a); });
+            KB_DATA = d;
+          }
+          return KB_DATA;
+        })
+        .catch(function () { return null; });
+    }
+    return KB_PROMISE;
+  }
+  loadKb();
+
+  function tokenize(q) {
+    return norm(q).split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 2 && !STOP_WORDS[w]; });
+  }
+
+  function searchKb(rawQuery) {
+    if (!KB_DATA) return { videos: [], docs: [], faq: null };
+    var nq = norm(rawQuery);
+    var tokens = tokenize(rawQuery);
+    if (!tokens.length) {
+      // Nếu học viên chỉ hỏi chung "video youtube" / "bài giảng" -> trả 3 video mới nhất
+      if (/video|youtube|bai giang|kenh/.test(nq)) {
+        return { videos: (KB_DATA.videos || []).slice(0, 3), docs: [], faq: null };
+      }
+      return { videos: [], docs: [], faq: null };
+    }
+
+    // Tạo các cụm 2 từ liên tiếp (bigrams) để tăng độ chính xác tiếng Việt (vd: "giac ngu", "uong nuoc", "mo mau")
+    var bigrams = [];
+    for (var i = 0; i < tokens.length - 1; i++) bigrams.push(tokens[i] + ' ' + tokens[i + 1]);
+
+    function scoreItem(nt, ns) {
+      var sc = 0;
+      if (nq.length >= 4 && nt.indexOf(nq) >= 0) sc += 16;
+      for (var b = 0; b < bigrams.length; b++) {
+        if (nt.indexOf(bigrams[b]) >= 0) sc += 9;
+        else if (ns.indexOf(bigrams[b]) >= 0) sc += 4;
+      }
+      var hit = 0;
+      for (var k = 0; k < tokens.length; k++) {
+        var w = tokens[k];
+        if (nt.indexOf(w) >= 0) { sc += 4; hit++; }
+        else if (ns.indexOf(w) >= 0) { sc += 1.5; hit++; }
+      }
+      if (tokens.length >= 2 && hit >= 2) sc += 3;
+      return sc;
+    }
+
+    var videos = (KB_DATA.videos || [])
+      .map(function (v) { return { item: v, sc: scoreItem(v._nt, v._ns) }; })
+      .filter(function (x) { return x.sc >= 4; })
+      .sort(function (a, b) { return b.sc - a.sc; })
+      .slice(0, 3)
+      .map(function (x) { return x.item; });
+
+    var docs = (KB_DATA.docs || [])
+      .map(function (d) { return { item: d, sc: scoreItem(d._nt, d._ns) }; })
+      .filter(function (x) { return x.sc >= 4; })
+      .sort(function (a, b) { return b.sc - a.sc; })
+      .slice(0, 2)
+      .map(function (x) { return x.item; });
+
+    var faqHit = null, bestFaq = 0;
+    (KB_DATA.faqs || []).forEach(function (f) {
+      var sc = scoreItem(f._nq, f._na);
+      if (sc > bestFaq && sc >= 6) { bestFaq = sc; faqHit = f; }
+    });
+
+    return { videos: videos, docs: docs, faq: faqHit };
+  }
 
   function norm(s) {
     return String(s || '')
@@ -41,6 +131,7 @@
   function formatMsg(text) {
     return escHtml(text)
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|\n)_([^_\n]+)_(?=\n|$)/g, '$1<em style="color:#5a7288;font-size:13.5px">$2</em>')
       .replace(/`([^`]+)`/g, '<code>$1</code>')
       .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
       .replace(/\n/g, '<br>');
@@ -123,7 +214,7 @@
       };
     }
 
-    if (/hotline|so dien thoai vien|lien he|goi dien|tu van|btc|ban to chuc|ho tro|zalo|nhan vien|nguoi that|e99|loi/.test(q)) {
+    if (/hotline|so dien thoai vien|lien he|goi dien|tu van|btc|ban to chuc|ho tro|zalo|nhan vien|nguoi that|e99/.test(q)) {
       return {
         text: 'BTC luôn sẵn sàng hỗ trợ Quý học viên trực tiếp qua:\n' +
           '• **Hotline:** `0972 972 817` (bấm nút gọi màu đỏ cam bên ngoài hoặc gọi trực tiếp)\n' +
@@ -132,9 +223,31 @@
       };
     }
 
+    // Tìm kiếm tri thức trên Supabase + 146 video YouTube của Viện
+    var kb = searchKb(raw);
+    if (kb.videos.length || kb.docs.length || kb.faq) {
+      var parts = [];
+      if (kb.faq) {
+        parts.push('**' + kb.faq.q + '**\n' + kb.faq.a);
+      } else if (kb.docs.length) {
+        parts.push('**Kiến thức từ thư viện Viện LIMES:**\n' + kb.docs[0].s + (kb.docs[0].u ? '\nXem chi tiết: ' + kb.docs[0].u : ''));
+      } else if (kb.videos.length && kb.videos[0].s) {
+        parts.push('**Thông tin tóm tắt từ bài giảng của Viện:**\n' + kb.videos[0].s);
+      }
+      if (kb.videos.length) {
+        parts.push('**Video bài giảng YouTube liên quan:**');
+      }
+      parts.push('_Thông tin mang tính giáo dục, không thay thế chẩn đoán và điều trị của bác sĩ._');
+      return {
+        text: parts.join('\n\n'),
+        videos: kb.videos,
+        zalo: false
+      };
+    }
+
     return {
       text: 'Cảm ơn Quý học viên đã nhắn cho **Trợ lý Hệ thống thi LIMES (' + LEVEL + ')**.\n' +
-        'Quý học viên có thể nhập câu hỏi về cú pháp SBD, xử lý mã lỗi (E08, E03, E01, E10), nộp video, tra cứu chứng nhận, hoặc bấm nút **Nhắn Zalo OA của Viện** để được hỗ trợ trực tiếp ạ.',
+        'Quý học viên có thể hỏi về cú pháp SBD, xử lý mã lỗi (E08, E03, E01, E10), nộp video, hoặc hỏi chủ đề bài giảng sức khỏe (vd: *uống nước*, *gan tim tỳ phổi thận*, *5 yếu tố gây bệnh*…) để Trợ lý gửi video YouTube phù hợp, hoặc bấm **Nhắn Zalo OA của Viện** để được hỗ trợ trực tiếp ạ.',
       zalo: true
     };
   }
@@ -224,6 +337,17 @@
       'color:#fff !important;text-decoration:none !important;padding:10px 18px;border-radius:999px;font-size:15px;font-weight:700;' +
       'box-shadow:0 5px 14px rgba(0,104,255,.26);transition:transform .15s ease}' +
     '.lcb-zalo-cta:hover{transform:translateY(-1px)}' +
+    '.lcb-yt-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}' +
+    '.lcb-yt-card{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:#f4f9fe;border:1px solid #d2e7f8;' +
+      'text-decoration:none !important;color:#0b315a !important;transition:background .15s,transform .15s}' +
+    '.lcb-yt-card:hover{background:#e6f3fd;transform:translateY(-1px)}' +
+    '.lcb-yt-thumb{position:relative;width:96px;height:54px;border-radius:8px;overflow:hidden;flex-shrink:0;background:#0b315a}' +
+    '.lcb-yt-thumb img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.lcb-yt-play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.22)}' +
+    '.lcb-yt-play span{width:28px;height:20px;border-radius:6px;background:#ff0000;color:#fff;font-size:11px;display:grid;place-items:center;padding-left:2px}' +
+    '.lcb-yt-info{flex:1;min-width:0}' +
+    '.lcb-yt-title{font-size:13.5px;font-weight:700;line-height:1.35;color:#0b315a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+    '.lcb-yt-sub{font-size:11.5px;color:#0875bc;font-weight:600;margin-top:3px}' +
 
     '.lcb-typing{display:inline-flex;align-items:center;gap:5px;padding:6px 2px}' +
     '.lcb-typing span{width:8px;height:8px;border-radius:50%;background:#0875bc;animation:lcbBlink 1.1s infinite ease-in-out}' +
@@ -323,9 +447,19 @@
   var inputEl = panel.querySelector('#lcbInput');
   var closeEl = panel.querySelector('#lcbClose');
 
-  function addMessage(sender, text, showZalo) {
+  function addMessage(sender, text, showZalo, videos) {
     var row = document.createElement('div');
     row.className = 'lcb-row ' + sender;
+    var ytHtml = '';
+    if (videos && videos.length) {
+      ytHtml = '<div class="lcb-yt-list">' + videos.map(function (v) {
+        return '<a class="lcb-yt-card" href="' + escHtml(v.u) + '" target="_blank" rel="noopener">' +
+          '<div class="lcb-yt-thumb"><img src="https://i.ytimg.com/vi/' + escHtml(v.id) + '/mqdefault.jpg" alt="" loading="lazy">' +
+            '<div class="lcb-yt-play"><span>▶</span></div></div>' +
+          '<div class="lcb-yt-info"><div class="lcb-yt-title">' + escHtml(v.t) + '</div><div class="lcb-yt-sub">Xem bài giảng trên YouTube ↗</div></div>' +
+        '</a>';
+      }).join('') + '</div>';
+    }
     var zaloHtml = showZalo
       ? '<br><a class="lcb-zalo-cta" href="' + ZALO_URL + '" target="_blank" rel="noopener">💬 Nhắn Zalo OA của Viện</a>'
       : '';
@@ -333,7 +467,7 @@
     row.innerHTML =
       avatarHtml +
       '<div class="lcb-col">' +
-        '<div class="lcb-msg">' + formatMsg(text) + zaloHtml + '</div>' +
+        '<div class="lcb-msg">' + formatMsg(text) + ytHtml + zaloHtml + '</div>' +
         '<span class="lcb-time">' + nowTime() + '</span>' +
       '</div>';
     bodyEl.appendChild(row);
@@ -361,12 +495,14 @@
     var clean = String(text || '').trim();
     if (!clean) return;
     addMessage('user', clean, false);
-    var res = getReply(clean);
     var typingRow = showTyping();
-    setTimeout(function () {
-      if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
-      addMessage('bot', res.text, res.zalo);
-    }, 280);
+    loadKb().then(function () {
+      var res = getReply(clean);
+      setTimeout(function () {
+        if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
+        addMessage('bot', res.text, res.zalo, res.videos);
+      }, 240);
+    });
   }
 
   var prevOverflow = '';
