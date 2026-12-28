@@ -1,4 +1,4 @@
-/* LIMES Exam Web Chatbot Widget v1.1.0 — Giao diện chuyên nghiệp cho trang thi Level 1–4 */
+/* LIMES Exam Web Chatbot Widget v1.2.0 — Cụm nút nổi Zalo + CHAT NGAY & giao diện chuyên nghiệp */
 (function () {
   'use strict';
   if (window.__LIMES_CHATBOT_LOADED__) return;
@@ -136,16 +136,28 @@
 
   /* --------------------------- Premium Styles --------------------------- */
   var css = '' +
-    '#limes-cb-btn{position:fixed;right:20px;bottom:20px;z-index:9998;display:inline-flex;align-items:center;gap:10px;' +
-      'background:linear-gradient(135deg,#0f3b72 0%,#1C00CC 100%);color:#fff;border:1.5px solid rgba(215,174,77,.9);' +
-      'border-radius:999px;padding:7px 18px 7px 8px;font:700 14px/1 "Asap",Arial,sans-serif;letter-spacing:.01em;' +
-      'box-shadow:0 12px 30px rgba(11,49,90,.28),0 2px 6px rgba(0,0,0,.12);cursor:pointer;' +
-      'transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease}' +
-    '#limes-cb-btn[hidden]{display:none !important}' +
-    '#limes-cb-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(11,49,90,.36)}' +
-    '#limes-cb-btn:active{transform:translateY(0)}' +
-    '#limes-cb-btn img{width:34px;height:34px;border-radius:50%;background:#fff;padding:2px;object-fit:contain;box-shadow:0 2px 6px rgba(0,0,0,.18)}' +
-    '#limes-cb-btn .cb-dot{position:absolute;top:1px;right:4px;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid #fff;box-shadow:0 0 0 2px rgba(34,197,94,.25)}' +
+    '@keyframes lcbPulse{0%{box-shadow:0 0 0 0 rgba(0,104,255,.42)}70%{box-shadow:0 0 0 12px rgba(0,104,255,0)}100%{box-shadow:0 0 0 0 rgba(0,104,255,0)}}' +
+    '@keyframes lcbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}' +
+    '#limes-cb-dock{position:fixed;right:20px;bottom:20px;z-index:9998;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-family:"Asap",Arial,sans-serif}' +
+    '#limes-cb-dock[hidden]{display:none !important}' +
+    '.lcb-fab-zalo{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#2bb2ff 0%,#0068ff 100%);' +
+      'display:grid;place-items:center;text-decoration:none;box-shadow:0 8px 22px rgba(0,104,255,.35);' +
+      'animation:lcbPulse 2.4s infinite;transition:transform .18s ease,box-shadow .18s ease}' +
+    '.lcb-fab-zalo:hover{transform:scale(1.07);box-shadow:0 12px 28px rgba(0,104,255,.45)}' +
+    '.lcb-fab-zalo img{width:34px;height:34px;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}' +
+    '.lcb-chat-row{display:flex;align-items:center;gap:10px;background:transparent;border:0;padding:0;cursor:pointer;outline:none}' +
+    '.lcb-chat-pill{position:relative;background:linear-gradient(90deg,#2541f5 0%,#6352f8 100%);color:#fff;' +
+      'font:800 13.5px/1 "Asap",Arial,sans-serif;letter-spacing:.04em;padding:12px 18px;border-radius:12px;' +
+      'box-shadow:0 8px 22px rgba(56,67,246,.34);transition:transform .18s ease,box-shadow .18s ease;animation:lcbFloat 3s ease-in-out infinite}' +
+    '.lcb-chat-pill::after{content:"";position:absolute;right:-7px;top:50%;transform:translateY(-50%);' +
+      'border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:8px solid #6352f8}' +
+    '.lcb-chat-row:hover .lcb-chat-pill{transform:translateX(-2px);box-shadow:0 12px 26px rgba(56,67,246,.44)}' +
+    '.lcb-chat-circle{position:relative;width:56px;height:56px;border-radius:50%;' +
+      'background:linear-gradient(145deg,#38b6ff 0%,#1C00CC 100%);padding:3px;' +
+      'box-shadow:0 10px 26px rgba(28,0,204,.32);display:grid;place-items:center;transition:transform .18s ease}' +
+    '.lcb-chat-row:hover .lcb-chat-circle{transform:scale(1.07)}' +
+    '.lcb-chat-circle img{width:100%;height:100%;border-radius:50%;background:#fff;padding:3px;object-fit:contain;display:block}' +
+    '.lcb-chat-circle .cb-dot{position:absolute;right:1px;bottom:1px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2.5px solid #fff}' +
 
     '@keyframes lcbIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}' +
     '@keyframes lcbMsgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}' +
@@ -217,7 +229,9 @@
     '.lcb-send:active{transform:scale(.96)}' +
 
     '@media (max-width:480px){' +
-      '#limes-cb-btn{right:12px;bottom:12px;padding:6px 14px 6px 6px;font-size:13px}' +
+      '#limes-cb-dock{right:12px;bottom:14px;gap:10px}' +
+      '.lcb-fab-zalo{width:48px;height:48px}.lcb-fab-zalo img{width:30px;height:30px}' +
+      '.lcb-chat-circle{width:50px;height:50px}.lcb-chat-pill{font-size:12.5px;padding:10px 14px}' +
       '#limes-cb-panel{right:10px;left:10px;bottom:10px;width:auto;max-width:none;height:78vh;max-height:calc(100vh - 20px);border-radius:18px}}';
 
   var style = document.createElement('style');
@@ -225,11 +239,18 @@
   document.head.appendChild(style);
 
   /* --------------------------- DOM --------------------------- */
-  var btn = document.createElement('button');
-  btn.id = 'limes-cb-btn';
-  btn.type = 'button';
-  btn.setAttribute('aria-label', 'Mở Trợ lý hỗ trợ thi LIMES');
-  btn.innerHTML = '<img src="' + LOGO_URL + '" alt="LIMES"><span>Trợ lý LIMES</span><i class="cb-dot" aria-hidden="true"></i>';
+  var dock = document.createElement('div');
+  dock.id = 'limes-cb-dock';
+  dock.innerHTML =
+    '<a class="lcb-fab-zalo" href="' + ZALO_URL + '" target="_blank" rel="noopener" aria-label="Nhắn Zalo OA Viện LIMES" title="Nhắn Zalo OA của Viện">' +
+      '<img src="../assets/zalo.png" alt="Zalo">' +
+    '</a>' +
+    '<button type="button" class="lcb-chat-row" id="limes-cb-btn" aria-label="Mở Trợ lý hỗ trợ thi LIMES">' +
+      '<span class="lcb-chat-pill">CHAT NGAY</span>' +
+      '<span class="lcb-chat-circle"><img src="' + LOGO_URL + '" alt="LIMES"><i class="cb-dot" aria-hidden="true"></i></span>' +
+    '</button>';
+
+  var btn = dock.querySelector('#limes-cb-btn');
 
   var panel = document.createElement('section');
   panel.id = 'limes-cb-panel';
@@ -273,7 +294,7 @@
       '</button>' +
     '</form>';
 
-  document.body.appendChild(btn);
+  document.body.appendChild(dock);
   document.body.appendChild(panel);
 
   var bodyEl = panel.querySelector('#lcbBody');
@@ -339,13 +360,13 @@
 
   function openChat() {
     panel.hidden = false;
-    btn.hidden = true;
+    dock.hidden = true;
     setTimeout(function () { inputEl.focus(); }, 60);
   }
 
   function closeChat() {
     panel.hidden = true;
-    btn.hidden = false;
+    dock.hidden = false;
   }
 
   formEl.addEventListener('submit', function (e) {
