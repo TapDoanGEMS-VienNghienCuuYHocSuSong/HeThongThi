@@ -1,4 +1,4 @@
-/* LIMES Exam Web Chatbot Widget v2.0.0 — Tích hợp kho tri thức Supabase & 146 video YouTube */
+/* LIMES Exam Web Chatbot Widget v2.2.0 — Trả lời theo câu hỏi (Supabase + YouTube) & tự động sửa lỗi trực tiếp qua Cloud Run */
 (function () {
   'use strict';
   if (window.__LIMES_CHATBOT_LOADED__) return;
@@ -12,7 +12,8 @@
   var HOTLINE_TEL = '0972972817';
   var HOTLINE_DISPLAY = '0972 972 817';
   var LOGO_URL = '../assets/favicon.png';
-  var KB_URL = '../assets/limes-kb.json?v=2.0';
+  var KB_URL = '../assets/limes-kb.json?v=2.2';
+  var AUTOHEAL_WEB_URL = 'https://limes-autoheal-z573zhtvaq-as.a.run.app/api/web-chat';
   var IN_FRAME = false;
   try { IN_FRAME = window.self !== window.top; } catch (_) { IN_FRAME = true; }
 
@@ -491,11 +492,46 @@
     false
   );
 
+  function looksLikeErrorReport(raw) {
+    var n = norm(raw);
+    var hasCode = /ma loi\s*:\s*l[1-6]-e\d{2}|\bl[1-6]-e\d{2}\b/.test(n);
+    var hasContact = /(?:\+?84|0)(?:[\s.\-]?\d){9}(?!\d)/.test(raw) || /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/.test(raw);
+    return /bao loi he thong thi/.test(n) || hasCode ||
+      (hasContact && /khong tim thay ho so|lech sdt|lech so dien thoai|sai so dien thoai|chua co trong danh sach thanh vien|khong nop duoc video/.test(n));
+  }
+
   function ask(text) {
     var clean = String(text || '').trim();
     if (!clean) return;
     addMessage('user', clean, false);
     var typingRow = showTyping();
+
+    // Nếu học viên gửi tin nhắn báo lỗi (kèm mã lỗi / SĐT / Email) -> gọi Cloud Run tự động kiểm tra & sửa lỗi ngay!
+    if (looksLikeErrorReport(clean)) {
+      fetch(AUTOHEAL_WEB_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: clean, level: LEVEL })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
+          if (data && data.isError && data.replyToLearner) {
+            var prefix = data.healed ? '✅ **ĐÃ TỰ ĐỘNG SỬA LỖI THÀNH CÔNG**\n' : 'ℹ️ **KẾT QUẢ KIỂM TRA TỰ ĐỘNG**\n';
+            addMessage('bot', prefix + data.replyToLearner, !data.healed);
+            return;
+          }
+          var fallback = getReply(clean);
+          addMessage('bot', fallback.text, fallback.zalo, fallback.videos);
+        })
+        .catch(function () {
+          if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
+          var fallback = getReply(clean);
+          addMessage('bot', fallback.text, fallback.zalo, fallback.videos);
+        });
+      return;
+    }
+
     loadKb().then(function () {
       var res = getReply(clean);
       setTimeout(function () {
