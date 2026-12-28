@@ -1,4 +1,4 @@
-/* LIMES Exam Web Chatbot Widget v1.2.0 — Cụm nút nổi Zalo + CHAT NGAY & giao diện chuyên nghiệp */
+/* LIMES Exam Web Chatbot Widget v1.3.0 — Cụm nút nổi Zalo + Hotline 0972972817 + CHAT NGAY */
 (function () {
   'use strict';
   if (window.__LIMES_CHATBOT_LOADED__) return;
@@ -9,6 +9,8 @@
   var LV_NUM = (LEVEL.match(/\d+/) || [''])[0] || '';
   var LV_CODE = LV_NUM ? 'LV' + LV_NUM : 'LV';
   var ZALO_URL = 'https://zalo.me/3283218464434473668';
+  var HOTLINE_TEL = '0972972817';
+  var HOTLINE_DISPLAY = '0972 972 817';
   var LOGO_URL = '../assets/favicon.png';
 
   function norm(s) {
@@ -119,10 +121,11 @@
       };
     }
 
-    if (/tu van|btc|ban to chuc|ho tro|zalo|nhan vien|nguoi that|e99|loi/.test(q)) {
+    if (/hotline|so dien thoai vien|lien he|goi dien|tu van|btc|ban to chuc|ho tro|zalo|nhan vien|nguoi that|e99|loi/.test(q)) {
       return {
-        text: 'BTC luôn sẵn sàng hỗ trợ Quý học viên trực tiếp qua **Zalo OA của Viện**.\n' +
-          'Quý học viên bấm nút bên dưới để nhắn ngay (nếu đang gặp lỗi kỹ thuật, hãy gửi kèm **ảnh báo lỗi** để hệ thống tự động chẩn đoán và sửa ngay ạ).',
+        text: 'BTC luôn sẵn sàng hỗ trợ Quý học viên trực tiếp qua:\n' +
+          '• **Hotline:** `0972 972 817` (bấm nút gọi màu đỏ cam bên ngoài hoặc gọi trực tiếp)\n' +
+          '• **Zalo OA của Viện:** bấm nút bên dưới để nhắn ngay (nếu đang gặp lỗi kỹ thuật, hãy gửi kèm **ảnh báo lỗi** để hệ thống tự động chẩn đoán và sửa ngay ạ).',
         zalo: true
       };
     }
@@ -136,15 +139,18 @@
 
   /* --------------------------- Premium Styles --------------------------- */
   var css = '' +
-    '@keyframes lcbPulse{0%{box-shadow:0 0 0 0 rgba(0,104,255,.42)}70%{box-shadow:0 0 0 12px rgba(0,104,255,0)}100%{box-shadow:0 0 0 0 rgba(0,104,255,0)}}' +
+    '@keyframes lcbCallPulse{0%{box-shadow:0 0 0 0 rgba(242,68,35,.38),0 0 0 7px rgba(242,68,35,.16)}70%{box-shadow:0 0 0 12px rgba(242,68,35,0),0 0 0 16px rgba(242,68,35,0)}100%{box-shadow:0 0 0 0 rgba(242,68,35,0),0 0 0 7px rgba(242,68,35,.16)}}' +
     '@keyframes lcbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}' +
-    '#limes-cb-dock{position:fixed;right:20px;bottom:20px;z-index:9998;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-family:"Asap",Arial,sans-serif}' +
+    '#limes-cb-dock{position:fixed;right:20px;bottom:20px;z-index:9998;display:flex;flex-direction:column;align-items:flex-end;gap:14px;font-family:"Asap",Arial,sans-serif}' +
     '#limes-cb-dock[hidden]{display:none !important}' +
-    '.lcb-fab-zalo{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#2bb2ff 0%,#0068ff 100%);' +
-      'display:grid;place-items:center;text-decoration:none;box-shadow:0 8px 22px rgba(0,104,255,.35);' +
-      'animation:lcbPulse 2.4s infinite;transition:transform .18s ease,box-shadow .18s ease}' +
-    '.lcb-fab-zalo:hover{transform:scale(1.07);box-shadow:0 12px 28px rgba(0,104,255,.45)}' +
-    '.lcb-fab-zalo img{width:34px;height:34px;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}' +
+    '.lcb-fab-zalo{width:54px;height:54px;border-radius:50%;background:transparent;display:grid;place-items:center;' +
+      'text-decoration:none;transition:transform .18s ease}' +
+    '.lcb-fab-zalo:hover{transform:scale(1.09)}' +
+    '.lcb-fab-zalo img{width:52px;height:52px;object-fit:contain;display:block;filter:drop-shadow(0 6px 14px rgba(0,104,255,.28))}' +
+    '.lcb-fab-call{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#ff6a45 0%,#f24423 100%);color:#fff;' +
+      'display:grid;place-items:center;text-decoration:none;box-shadow:0 0 0 7px rgba(242,68,35,.18),0 8px 20px rgba(242,68,35,.32);' +
+      'animation:lcbCallPulse 2.2s infinite;transition:transform .18s ease}' +
+    '.lcb-fab-call:hover{transform:scale(1.08)}' +
     '.lcb-chat-row{display:flex;align-items:center;gap:10px;background:transparent;border:0;padding:0;cursor:pointer;outline:none}' +
     '.lcb-chat-pill{position:relative;background:linear-gradient(90deg,#2541f5 0%,#6352f8 100%);color:#fff;' +
       'font:800 13.5px/1 "Asap",Arial,sans-serif;letter-spacing:.04em;padding:12px 18px;border-radius:12px;' +
@@ -229,8 +235,8 @@
     '.lcb-send:active{transform:scale(.96)}' +
 
     '@media (max-width:480px){' +
-      '#limes-cb-dock{right:12px;bottom:14px;gap:10px}' +
-      '.lcb-fab-zalo{width:48px;height:48px}.lcb-fab-zalo img{width:30px;height:30px}' +
+      '#limes-cb-dock{right:12px;bottom:14px;gap:12px}' +
+      '.lcb-fab-zalo,.lcb-fab-call{width:48px;height:48px}.lcb-fab-zalo img{width:46px;height:46px}' +
       '.lcb-chat-circle{width:50px;height:50px}.lcb-chat-pill{font-size:12.5px;padding:10px 14px}' +
       '#limes-cb-panel{right:10px;left:10px;bottom:10px;width:auto;max-width:none;height:78vh;max-height:calc(100vh - 20px);border-radius:18px}}';
 
@@ -244,6 +250,12 @@
   dock.innerHTML =
     '<a class="lcb-fab-zalo" href="' + ZALO_URL + '" target="_blank" rel="noopener" aria-label="Nhắn Zalo OA Viện LIMES" title="Nhắn Zalo OA của Viện">' +
       '<img src="../assets/zalo.png" alt="Zalo">' +
+    '</a>' +
+    '<a class="lcb-fab-call" href="tel:' + HOTLINE_TEL + '" aria-label="Gọi Hotline ' + HOTLINE_DISPLAY + '" title="Hotline: ' + HOTLINE_DISPLAY + '">' +
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>' +
+        '<path d="M14.05 2a9 9 0 0 1 8 7.94"/><path d="M14.05 6A5 5 0 0 1 18 10"/>' +
+      '</svg>' +
     '</a>' +
     '<button type="button" class="lcb-chat-row" id="limes-cb-btn" aria-label="Mở Trợ lý hỗ trợ thi LIMES">' +
       '<span class="lcb-chat-pill">CHAT NGAY</span>' +

@@ -43,7 +43,7 @@ def main():
             page = page.replace('</head>', favicon_tags + '</head>', 1)
         # Chèn Chatbot Trợ lý LIMES trên giao diện web của các trang thi Level 1, 2, 3, 4
         if n in (1, 2, 3, 4) and 'limes-chatbot.js' not in page:
-            chatbot_tag = '  <script src="../assets/limes-chatbot.js?v=1.2" data-level="Level %d" defer></script>\n' % n
+            chatbot_tag = '  <script src="../assets/limes-chatbot.js?v=1.3" data-level="Level %d" defer></script>\n' % n
             page = page.replace('</body>', chatbot_tag + '</body>', 1)
         course = re.search(r'<header class="hero">.*?<h2>(.*?)</h2>', page, re.S)
         os.makedirs(os.path.join(SITE, 'level-%d' % n))
