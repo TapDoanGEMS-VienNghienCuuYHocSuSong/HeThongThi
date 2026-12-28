@@ -37,6 +37,14 @@ def main():
             fail('src/level-%d.html phải có đúng một dòng const SCRIPT_URL = "%s";' % (n, PLACEHOLDER))
         # Chưa có đường link → để chỗ trống mẫu cũ, trang thi tự nhận biết là "chưa cấu hình".
         page = src.replace(PLACEHOLDER, url or 'https://script.google.com/macros/s/THAY_MA_DEPLOY_LEVEL_%d/exec' % n)
+        # Chèn favicon logo Viện cho tất cả các trang thi (Level 1–6)
+        favicon_tags = '  <link rel="icon" type="image/png" href="../assets/favicon.png">\n  <link rel="apple-touch-icon" href="../assets/favicon.png">\n'
+        if 'rel="icon"' not in page:
+            page = page.replace('</head>', favicon_tags + '</head>', 1)
+        # Chèn Chatbot Trợ lý LIMES trên giao diện web của các trang thi Level 1, 2, 3, 4
+        if n in (1, 2, 3, 4) and 'limes-chatbot.js' not in page:
+            chatbot_tag = '  <script src="../assets/limes-chatbot.js" data-level="Level %d" defer></script>\n' % n
+            page = page.replace('</body>', chatbot_tag + '</body>', 1)
         course = re.search(r'<header class="hero">.*?<h2>(.*?)</h2>', page, re.S)
         os.makedirs(os.path.join(SITE, 'level-%d' % n))
         open(os.path.join(SITE, 'level-%d' % n, 'index.html'), 'w', encoding='utf-8').write(page)
@@ -45,7 +53,7 @@ def main():
     index = index.replace('/*__LEVELS__*/[]', json.dumps(levels, ensure_ascii=False))
     open(os.path.join(SITE, 'index.html'), 'w', encoding='utf-8').write(index)
     open(os.path.join(SITE, '404.html'), 'w', encoding='utf-8').write(
-        '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./"><title>Chuyển về trang chủ</title>'
+        '<!doctype html><meta charset="utf-8"><link rel="icon" type="image/png" href="assets/favicon.png"><meta http-equiv="refresh" content="0;url=./"><title>Chuyển về trang chủ</title>'
         '<a href="./">Về trang chủ hệ thống thi</a>')
     open(os.path.join(SITE, '.nojekyll'), 'w').write('')
     for lv in levels:
