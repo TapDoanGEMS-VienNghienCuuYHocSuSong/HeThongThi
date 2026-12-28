@@ -82,27 +82,27 @@
       return sc;
     }
 
-    var videos = (KB_DATA.videos || [])
+    var videosScored = (KB_DATA.videos || [])
       .map(function (v) { return { item: v, sc: scoreItem(v._nt, v._ns) }; })
       .filter(function (x) { return x.sc >= 4; })
-      .sort(function (a, b) { return b.sc - a.sc; })
-      .slice(0, 3)
-      .map(function (x) { return x.item; });
+      .sort(function (a, b) { return b.sc - a.sc; });
+    var videos = videosScored.slice(0, 3).map(function (x) { return x.item; });
+    var topVideoSc = videosScored.length ? videosScored[0].sc : 0;
 
-    var docs = (KB_DATA.docs || [])
+    var docsScored = (KB_DATA.docs || [])
       .map(function (d) { return { item: d, sc: scoreItem(d._nt, d._ns) }; })
-      .filter(function (x) { return x.sc >= 4; })
-      .sort(function (a, b) { return b.sc - a.sc; })
-      .slice(0, 2)
-      .map(function (x) { return x.item; });
+      .filter(function (x) { return x.sc >= 6; })
+      .sort(function (a, b) { return b.sc - a.sc; });
+    var docs = docsScored.slice(0, 2).map(function (x) { return x.item; });
+    var topDocSc = docsScored.length ? docsScored[0].sc : 0;
 
     var faqHit = null, bestFaq = 0;
     (KB_DATA.faqs || []).forEach(function (f) {
       var sc = scoreItem(f._nq, f._na);
-      if (sc > bestFaq && sc >= 6) { bestFaq = sc; faqHit = f; }
+      if (sc > bestFaq && sc >= 10) { bestFaq = sc; faqHit = f; }
     });
 
-    return { videos: videos, docs: docs, faq: faqHit };
+    return { videos: videos, docs: docs, faq: faqHit, topVideoSc: topVideoSc, topDocSc: topDocSc, topFaqSc: bestFaq };
   }
 
   function norm(s) {
@@ -227,9 +227,9 @@
     var kb = searchKb(raw);
     if (kb.videos.length || kb.docs.length || kb.faq) {
       var parts = [];
-      if (kb.faq) {
+      if (kb.faq && kb.topFaqSc >= kb.topVideoSc && kb.topFaqSc >= kb.topDocSc) {
         parts.push('**' + kb.faq.q + '**\n' + kb.faq.a);
-      } else if (kb.docs.length) {
+      } else if (kb.docs.length && kb.topDocSc > kb.topVideoSc) {
         parts.push('**Kiến thức từ thư viện Viện LIMES:**\n' + kb.docs[0].s + (kb.docs[0].u ? '\nXem chi tiết: ' + kb.docs[0].u : ''));
       } else if (kb.videos.length && kb.videos[0].s) {
         parts.push('**Thông tin tóm tắt từ bài giảng của Viện:**\n' + kb.videos[0].s);
