@@ -1,4 +1,4 @@
-/* LIMES Exam Web Chatbot Widget v1.4.0 — Khung chat lớn gấp 3 trên máy tính & toàn màn hình trên điện thoại */
+/* LIMES Exam Web Chatbot Widget v1.5.0 — Khung chat gọn gàng (bỏ phần câu hỏi nhanh) */
 (function () {
   'use strict';
   if (window.__LIMES_CHATBOT_LOADED__) return;
@@ -132,7 +132,7 @@
 
     return {
       text: 'Cảm ơn Quý học viên đã nhắn cho **Trợ lý Hệ thống thi LIMES (' + LEVEL + ')**.\n' +
-        'Quý học viên có thể chọn nhanh chủ đề ở thanh gợi ý bên dưới (cú pháp SBD, xử lý lỗi E08/E03/E01, nộp video, tra cứu chứng nhận) hoặc bấm nút **Nhắn Zalo OA của Viện** để được hỗ trợ trực tiếp ạ.',
+        'Quý học viên có thể nhập câu hỏi về cú pháp SBD, xử lý mã lỗi (E08, E03, E01, E10), nộp video, tra cứu chứng nhận, hoặc bấm nút **Nhắn Zalo OA của Viện** để được hỗ trợ trực tiếp ạ.',
       zalo: true
     };
   }
@@ -221,14 +221,7 @@
     '.lcb-typing span:nth-child(2){animation-delay:.18s}' +
     '.lcb-typing span:nth-child(3){animation-delay:.36s}' +
 
-    '.lcb-quick-wrap{background:#fff;border-top:1px solid #e4f0fa;padding:12px 22px 10px;flex-shrink:0}' +
-    '.lcb-quick-lbl{font-size:12px;font-weight:700;color:#6c849c;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}' +
-    '.lcb-quick{display:flex;flex-wrap:wrap;gap:8px}' +
-    '.lcb-chip{flex:0 0 auto;background:#f0f7fe;color:#0b315a;border:1px solid #cce3f6;border-radius:999px;padding:8px 15px;' +
-      'font:600 14.5px/1.2 "Asap",Arial,sans-serif;cursor:pointer;white-space:nowrap;transition:all .15s ease}' +
-    '.lcb-chip:hover{background:#0b315a;color:#fff;border-color:#0b315a}' +
-
-    '.lcb-form{display:flex;align-items:center;gap:10px;padding:14px 22px 16px;background:#fff;border-top:1px solid #edf4fa;flex-shrink:0}' +
+    '.lcb-form{display:flex;align-items:center;gap:10px;padding:14px 22px 16px;background:#fff;border-top:1px solid #e4f0fa;flex-shrink:0}' +
     '.lcb-form input{flex:1;min-width:0;background:#f4f8fc;border:1.5px solid #d5e6f5;border-radius:999px;padding:12px 18px;' +
       'font:500 16px "Asap",Arial,sans-serif;color:#173454;outline:none;transition:border-color .15s,background .15s}' +
     '.lcb-form input:focus{background:#fff;border-color:#0875bc;box-shadow:0 0 0 3px rgba(8,117,188,.14)}' +
@@ -247,8 +240,6 @@
       '.lcb-head-logo img{width:42px;height:42px}.lcb-title b{font-size:16.5px}.lcb-title small{font-size:12.5px}' +
       '.lcb-body{padding:14px 14px 10px;gap:12px}.lcb-col{max-width:86%}.lcb-av{width:28px;height:28px}' +
       '.lcb-msg{padding:11px 14px;font-size:15.5px;line-height:1.58}' +
-      '.lcb-quick-wrap{padding:9px 14px 7px}.lcb-quick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.lcb-quick::-webkit-scrollbar{display:none}' +
-      '.lcb-chip{padding:7px 13px;font-size:13.5px}' +
       '.lcb-form{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}' +
       '.lcb-form input{padding:11px 16px;font-size:16px}.lcb-send{width:44px;height:44px}}';
 
@@ -286,19 +277,6 @@
   panel.setAttribute('aria-label', 'Trợ lý Hệ thống thi LIMES');
   panel.hidden = true;
 
-  var quickItems = [
-    { label: 'Cú pháp SBD', q: 'Cú pháp số báo danh' },
-    { label: LV_NUM === '4' ? 'Lỗi L4-E08 / Lệch SĐT' : 'Lỗi E08 / Hồ sơ', q: 'Bị báo lỗi E08 không tìm thấy hồ sơ' },
-    { label: 'Lỗi E03 / Thành viên', q: 'Lỗi E03 chưa có trong danh sách thành viên' },
-    { label: 'Mất mạng / Quay mãi', q: 'Mất mạng không kết nối được E01 E10' }
-  ];
-  if (LV_NUM === '4') {
-    quickItems.push({ label: 'Nộp 2 link video', q: 'Hướng dẫn nộp 2 link video Level 4' });
-  } else {
-    quickItems.push({ label: 'Nhận chứng nhận', q: 'Cách nhận và tra cứu giấy chứng nhận' });
-  }
-  quickItems.push({ label: 'Nhắn Zalo OA BTC', q: 'Gặp tư vấn viên Zalo OA' });
-
   panel.innerHTML =
     '<div class="lcb-head">' +
       '<div class="lcb-head-logo"><img src="' + LOGO_URL + '" alt="Logo LIMES"><i aria-hidden="true"></i></div>' +
@@ -311,10 +289,6 @@
       '</button>' +
     '</div>' +
     '<div class="lcb-body" id="lcbBody" aria-live="polite"></div>' +
-    '<div class="lcb-quick-wrap">' +
-      '<div class="lcb-quick-lbl">Câu hỏi nhanh</div>' +
-      '<div class="lcb-quick" id="lcbQuick"></div>' +
-    '</div>' +
     '<form class="lcb-form" id="lcbForm">' +
       '<input type="text" id="lcbInput" placeholder="Nhập câu hỏi cần hỗ trợ..." autocomplete="off">' +
       '<button type="submit" class="lcb-send" aria-label="Gửi tin nhắn" title="Gửi">' +
@@ -327,7 +301,6 @@
   document.body.appendChild(panel);
 
   var bodyEl = panel.querySelector('#lcbBody');
-  var quickEl = panel.querySelector('#lcbQuick');
   var formEl = panel.querySelector('#lcbForm');
   var inputEl = panel.querySelector('#lcbInput');
   var closeEl = panel.querySelector('#lcbClose');
@@ -365,15 +338,6 @@
     'Xin chào Quý học viên đang làm bài **' + LEVEL + '**!\nTrợ lý LIMES sẵn sàng hỗ trợ nhanh cú pháp SBD, xử lý mã lỗi (E01, E03, E08, E10), nộp video hoặc kết nối trực tiếp Zalo OA của Viện.',
     false
   );
-
-  quickItems.forEach(function (item) {
-    var c = document.createElement('button');
-    c.type = 'button';
-    c.className = 'lcb-chip';
-    c.textContent = item.label;
-    c.addEventListener('click', function () { ask(item.q); });
-    quickEl.appendChild(c);
-  });
 
   function ask(text) {
     var clean = String(text || '').trim();
