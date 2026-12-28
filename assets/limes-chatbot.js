@@ -1,4 +1,4 @@
-/* LIMES Exam Web Chatbot Widget v1.5.0 — Khung chat gọn gàng (bỏ phần câu hỏi nhanh) */
+/* LIMES Exam Web Chatbot Widget v1.6.0 — Tự chống chồng icon trong khung nhúng Google Sites & tối ưu mobile */
 (function () {
   'use strict';
   if (window.__LIMES_CHATBOT_LOADED__) return;
@@ -12,6 +12,8 @@
   var HOTLINE_TEL = '0972972817';
   var HOTLINE_DISPLAY = '0972 972 817';
   var LOGO_URL = '../assets/favicon.png';
+  var IN_FRAME = false;
+  try { IN_FRAME = window.self !== window.top; } catch (_) { IN_FRAME = true; }
 
   function norm(s) {
     return String(s || '')
@@ -143,6 +145,13 @@
     '@keyframes lcbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}' +
     '#limes-cb-dock{position:fixed;right:20px;bottom:20px;z-index:9998;display:flex;flex-direction:column;align-items:flex-end;gap:14px;font-family:"Asap",Arial,sans-serif}' +
     '#limes-cb-dock[hidden]{display:none !important}' +
+    '#limes-cb-dock.lcb-inline{position:static;flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;' +
+      'margin:16px auto 4px;padding:10px 16px;max-width:560px;background:#fff;border:1px solid #d9ecf7;border-radius:18px;box-shadow:0 6px 18px rgba(11,49,90,.07)}' +
+    '#limes-cb-dock.lcb-inline .lcb-fab-zalo,#limes-cb-dock.lcb-inline .lcb-fab-call{width:44px;height:44px}' +
+    '#limes-cb-dock.lcb-inline .lcb-fab-zalo img{width:42px;height:42px}' +
+    '#limes-cb-dock.lcb-inline .lcb-chat-circle{width:44px;height:44px}' +
+    '#limes-cb-dock.lcb-inline .lcb-chat-pill{padding:9px 14px;font-size:13px;animation:none}' +
+    '#limes-cb-dock.lcb-inline .lcb-fab-call{box-shadow:0 4px 12px rgba(242,68,35,.28);animation:none}' +
     '.lcb-fab-zalo{width:54px;height:54px;border-radius:50%;background:transparent;display:grid;place-items:center;' +
       'text-decoration:none;transition:transform .18s ease}' +
     '.lcb-fab-zalo:hover{transform:scale(1.09)}' +
@@ -231,9 +240,12 @@
     '.lcb-send:active{transform:scale(.96)}' +
 
     '@media (max-width:768px){' +
-      '#limes-cb-dock{right:12px;bottom:14px;gap:12px}' +
-      '.lcb-fab-zalo,.lcb-fab-call{width:48px;height:48px}.lcb-fab-zalo img{width:46px;height:46px}' +
-      '.lcb-chat-circle{width:50px;height:50px}.lcb-chat-pill{font-size:12.5px;padding:10px 14px}' +
+      'body{padding-bottom:84px}' +
+      '#limes-cb-dock:not(.lcb-inline){right:10px;bottom:12px;gap:10px}' +
+      '#limes-cb-dock:not(.lcb-inline) .lcb-fab-zalo,#limes-cb-dock:not(.lcb-inline) .lcb-fab-call{width:44px;height:44px}' +
+      '#limes-cb-dock:not(.lcb-inline) .lcb-fab-zalo img{width:42px;height:42px}' +
+      '#limes-cb-dock:not(.lcb-inline) .lcb-chat-circle{width:46px;height:46px}' +
+      '#limes-cb-dock:not(.lcb-inline) .lcb-chat-pill{display:none}' +
       '@keyframes lcbIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}' +
       '#limes-cb-panel{left:0;top:0;right:0;bottom:0;transform:none;width:100vw;height:100vh;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0;border:0;box-shadow:none}' +
       '.lcb-head{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px}' +
@@ -296,7 +308,13 @@
       '</button>' +
     '</form>';
 
-  document.body.appendChild(dock);
+  if (IN_FRAME) {
+    dock.className = 'lcb-inline';
+    var shell = document.querySelector('.shell') || document.body;
+    shell.appendChild(dock);
+  } else {
+    document.body.appendChild(dock);
+  }
   document.body.appendChild(backdrop);
   document.body.appendChild(panel);
 
