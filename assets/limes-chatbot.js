@@ -1,4 +1,4 @@
-/* LIMES Exam Web Chatbot Widget v1.0.0 — Hỗ trợ học viên trực tiếp trên trang thi Level 1–4 */
+/* LIMES Exam Web Chatbot Widget v1.1.0 — Giao diện chuyên nghiệp cho trang thi Level 1–4 */
 (function () {
   'use strict';
   if (window.__LIMES_CHATBOT_LOADED__) return;
@@ -29,12 +29,17 @@
       .replace(/"/g, '&quot;');
   }
 
+  function nowTime() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
   function formatMsg(text) {
-    var html = escHtml(text)
-      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    return escHtml(text)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
       .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
       .replace(/\n/g, '<br>');
-    return html;
   }
 
   function getReply(raw) {
@@ -124,55 +129,96 @@
 
     return {
       text: 'Cảm ơn Quý học viên đã nhắn cho **Trợ lý Hệ thống thi LIMES (' + LEVEL + ')**.\n' +
-        'Quý học viên có thể chọn nhanh chủ đề bên dưới (cú pháp SBD, xử lý lỗi E08/E03/E01, nộp video, tra cứu chứng nhận) hoặc bấm nút **Nhắn Zalo OA của Viện** để được trợ lý Zalo & BTC hỗ trợ trực tiếp ạ.',
+        'Quý học viên có thể chọn nhanh chủ đề ở thanh gợi ý bên dưới (cú pháp SBD, xử lý lỗi E08/E03/E01, nộp video, tra cứu chứng nhận) hoặc bấm nút **Nhắn Zalo OA của Viện** để được hỗ trợ trực tiếp ạ.',
       zalo: true
     };
   }
 
-  /* --------------------------- Styles --------------------------- */
+  /* --------------------------- Premium Styles --------------------------- */
   var css = '' +
-    '#limes-cb-btn{position:fixed;right:18px;bottom:18px;z-index:9998;display:inline-flex;align-items:center;gap:9px;' +
-      'background:linear-gradient(135deg,#1C00CC 0%,#0875bc 100%);color:#fff;border:2px solid #D7AE4D;' +
-      'border-radius:999px;padding:7px 15px 7px 8px;font:700 14px/1 "Asap",Arial,sans-serif;' +
-      'box-shadow:0 10px 28px rgba(11,49,90,.28);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}' +
-    '#limes-cb-btn:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(11,49,90,.36)}' +
-    '#limes-cb-btn img{width:34px;height:34px;border-radius:50%;background:#fff;padding:2px;object-fit:contain}' +
-    '#limes-cb-btn .cb-dot{position:absolute;top:2px;right:4px;width:10px;height:10px;border-radius:50%;background:#2ecc71;border:2px solid #fff}' +
-    '#limes-cb-panel{position:fixed;right:18px;bottom:78px;z-index:9999;width:368px;max-width:calc(100vw - 24px);' +
-      'height:520px;max-height:calc(100vh - 104px);background:#fff;border-radius:20px;border:1px solid #cde4f5;' +
-      'box-shadow:0 20px 50px rgba(11,49,90,.28);display:flex;flex-direction:column;overflow:hidden;' +
-      'font-family:"Asap",Arial,sans-serif;transform-origin:bottom right;transition:opacity .18s ease,transform .18s ease}' +
-    '#limes-cb-panel[hidden]{display:none}' +
-    '.lcb-head{background:linear-gradient(135deg,#0f3f74 0%,#0b315a 100%);color:#fff;padding:12px 14px;' +
-      'display:flex;align-items:center;gap:10px;border-bottom:3px solid #D7AE4D}' +
-    '.lcb-head img{width:38px;height:38px;border-radius:50%;background:#fff;padding:2px;flex-shrink:0}' +
-    '.lcb-title{flex:1;min-width:0}.lcb-title b{display:block;font-size:15px;line-height:1.25}' +
-    '.lcb-title small{display:block;font-size:12px;color:#ffd76a;margin-top:2px}' +
-    '.lcb-close{background:rgba(255,255,255,.15);color:#fff;border:0;width:30px;height:30px;border-radius:50%;' +
-      'font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}' +
-    '.lcb-close:hover{background:rgba(255,255,255,.28)}' +
-    '.lcb-body{flex:1;overflow-y:auto;padding:12px;background:#f4f9fd;display:flex;flex-direction:column;gap:10px}' +
-    '.lcb-msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.5;word-wrap:break-word}' +
-    '.lcb-msg.bot{align-self:flex-start;background:#fff;color:#173454;border:1px solid #d5eaf6;border-bottom-left-radius:4px}' +
-    '.lcb-msg.user{align-self:flex-end;background:#1C00CC;color:#fff;border-bottom-right-radius:4px}' +
+    '#limes-cb-btn{position:fixed;right:20px;bottom:20px;z-index:9998;display:inline-flex;align-items:center;gap:10px;' +
+      'background:linear-gradient(135deg,#0f3b72 0%,#1C00CC 100%);color:#fff;border:1.5px solid rgba(215,174,77,.9);' +
+      'border-radius:999px;padding:7px 18px 7px 8px;font:700 14px/1 "Asap",Arial,sans-serif;letter-spacing:.01em;' +
+      'box-shadow:0 12px 30px rgba(11,49,90,.28),0 2px 6px rgba(0,0,0,.12);cursor:pointer;' +
+      'transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease}' +
+    '#limes-cb-btn[hidden]{display:none !important}' +
+    '#limes-cb-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(11,49,90,.36)}' +
+    '#limes-cb-btn:active{transform:translateY(0)}' +
+    '#limes-cb-btn img{width:34px;height:34px;border-radius:50%;background:#fff;padding:2px;object-fit:contain;box-shadow:0 2px 6px rgba(0,0,0,.18)}' +
+    '#limes-cb-btn .cb-dot{position:absolute;top:1px;right:4px;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid #fff;box-shadow:0 0 0 2px rgba(34,197,94,.25)}' +
+
+    '@keyframes lcbIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}' +
+    '@keyframes lcbMsgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}' +
+    '@keyframes lcbBlink{0%,80%,100%{opacity:.25;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}' +
+
+    '#limes-cb-panel{position:fixed;right:20px;bottom:20px;z-index:9999;width:392px;max-width:calc(100vw - 24px);' +
+      'height:560px;max-height:calc(100vh - 36px);background:#fff;border-radius:22px;border:1px solid rgba(11,49,90,.12);' +
+      'box-shadow:0 24px 64px rgba(11,49,90,.26),0 4px 16px rgba(11,49,90,.08);display:flex;flex-direction:column;overflow:hidden;' +
+      'font-family:"Asap",Arial,sans-serif;animation:lcbIn .22s cubic-bezier(.22,1,.36,1)}' +
+    '#limes-cb-panel[hidden]{display:none !important}' +
+
+    '.lcb-head{background:linear-gradient(135deg,#0a2a52 0%,#0f3f74 60%,#154c8a 100%);color:#fff;padding:14px 16px;' +
+      'display:flex;align-items:center;gap:12px;border-bottom:2.5px solid #D7AE4D;flex-shrink:0}' +
+    '.lcb-head-logo{position:relative;flex-shrink:0}' +
+    '.lcb-head-logo img{width:40px;height:40px;border-radius:50%;background:#fff;padding:2.5px;display:block;box-shadow:0 3px 10px rgba(0,0,0,.22)}' +
+    '.lcb-head-logo i{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #0d3666}' +
+    '.lcb-title{flex:1;min-width:0}' +
+    '.lcb-title b{display:block;font-size:15.5px;font-weight:800;line-height:1.25;letter-spacing:.01em}' +
+    '.lcb-title small{display:flex;align-items:center;gap:6px;font-size:12px;color:#dbeafe;margin-top:3px;font-weight:500}' +
+    '.lcb-badge{background:rgba(215,174,77,.2);color:#ffd76a;border:1px solid rgba(215,174,77,.45);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}' +
+    '.lcb-close{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18);width:32px;height:32px;border-radius:50%;' +
+      'cursor:pointer;display:grid;place-items:center;transition:background .15s ease,transform .15s ease;flex-shrink:0}' +
+    '.lcb-close:hover{background:rgba(255,255,255,.24);transform:rotate(90deg)}' +
+
+    '.lcb-body{flex:1;overflow-y:auto;padding:14px 14px 10px;background:linear-gradient(180deg,#f6faff 0%,#eef5fb 100%);' +
+      'display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:#bdd5ea transparent}' +
+    '.lcb-body::-webkit-scrollbar{width:5px}' +
+    '.lcb-body::-webkit-scrollbar-track{background:transparent}' +
+    '.lcb-body::-webkit-scrollbar-thumb{background:#bdd5ea;border-radius:999px}' +
+    '.lcb-body::-webkit-scrollbar-thumb:hover{background:#94badc}' +
+
+    '.lcb-row{display:flex;align-items:flex-end;gap:8px;animation:lcbMsgIn .18s ease}' +
+    '.lcb-row.user{justify-content:flex-end}' +
+    '.lcb-av{width:26px;height:26px;border-radius:50%;background:#fff;padding:2px;border:1px solid #d5e6f5;flex-shrink:0;box-shadow:0 2px 5px rgba(11,49,90,.08)}' +
+    '.lcb-col{display:flex;flex-direction:column;max-width:84%;min-width:0}' +
+    '.lcb-row.user .lcb-col{align-items:flex-end}' +
+    '.lcb-msg{padding:10px 13px;border-radius:16px;font-size:13.8px;line-height:1.55;word-wrap:break-word}' +
+    '.lcb-row.bot .lcb-msg{background:#fff;color:#173454;border:1px solid #dcebf7;border-bottom-left-radius:5px;box-shadow:0 2px 8px rgba(11,49,90,.06)}' +
+    '.lcb-row.user .lcb-msg{background:linear-gradient(135deg,#1C00CC 0%,#0875bc 100%);color:#fff;border-bottom-right-radius:5px;box-shadow:0 4px 12px rgba(28,0,204,.2)}' +
+    '.lcb-msg code{background:#eef6fd;color:#0b315a;padding:1px 5px;border-radius:5px;font-size:12.5px;font-family:Consolas,monospace}' +
     '.lcb-msg a{color:#0875bc;font-weight:700;text-decoration:underline}' +
-    '.lcb-msg.user a{color:#ffd76a}' +
-    '.lcb-zalo-cta{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#0068ff;color:#fff !important;' +
-      'text-decoration:none !important;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700}' +
-    '.lcb-zalo-cta:hover{background:#0053cc}' +
-    '.lcb-quick{padding:8px 10px;background:#fff;border-top:1px solid #e1eff9;display:flex;flex-wrap:wrap;gap:6px}' +
-    '.lcb-chip{background:#ecf8ff;color:#0b315a;border:1px solid #bde0f5;border-radius:999px;padding:5px 10px;' +
-      'font:600 12.5px/1.2 "Asap",Arial,sans-serif;cursor:pointer;transition:background .15s}' +
-    '.lcb-chip:hover{background:#d4eefc}' +
-    '.lcb-form{display:flex;gap:6px;padding:9px 10px;background:#fff;border-top:1px solid #e1eff9}' +
-    '.lcb-form input{flex:1;min-width:0;border:1px solid #c3dced;border-radius:999px;padding:8px 13px;' +
-      'font:500 14px "Asap",Arial,sans-serif;color:#173454;outline:none}' +
-    '.lcb-form input:focus{border-color:#0875bc;box-shadow:0 0 0 2px rgba(8,117,188,.15)}' +
-    '.lcb-form button{background:#1C00CC;color:#fff;border:0;border-radius:999px;padding:0 15px;' +
-      'font:700 13.5px "Asap",Arial,sans-serif;cursor:pointer}' +
-    '.lcb-form button:hover{background:#0875bc}' +
-    '@media (max-width:480px){#limes-cb-btn{right:12px;bottom:12px;padding:6px 12px 6px 6px;font-size:13px}' +
-      '#limes-cb-panel{right:10px;left:10px;bottom:68px;width:auto;max-width:none;height:72vh}}';
+    '.lcb-row.user .lcb-msg a{color:#ffd76a}' +
+    '.lcb-time{font-size:10.5px;color:#7b93ab;margin-top:3px;padding:0 4px}' +
+    '.lcb-zalo-cta{display:inline-flex;align-items:center;gap:6px;margin-top:9px;background:linear-gradient(135deg,#0068ff 0%,#0052cc 100%);' +
+      'color:#fff !important;text-decoration:none !important;padding:7px 13px;border-radius:999px;font-size:12.8px;font-weight:700;' +
+      'box-shadow:0 4px 10px rgba(0,104,255,.24);transition:transform .15s ease}' +
+    '.lcb-zalo-cta:hover{transform:translateY(-1px)}' +
+
+    '.lcb-typing{display:inline-flex;align-items:center;gap:4px;padding:4px 2px}' +
+    '.lcb-typing span{width:6px;height:6px;border-radius:50%;background:#0875bc;animation:lcbBlink 1.1s infinite ease-in-out}' +
+    '.lcb-typing span:nth-child(2){animation-delay:.18s}' +
+    '.lcb-typing span:nth-child(3){animation-delay:.36s}' +
+
+    '.lcb-quick-wrap{background:#fff;border-top:1px solid #e4f0fa;padding:8px 12px 6px;flex-shrink:0}' +
+    '.lcb-quick-lbl{font-size:11px;font-weight:700;color:#6c849c;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}' +
+    '.lcb-quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}' +
+    '.lcb-quick::-webkit-scrollbar{display:none}' +
+    '.lcb-chip{flex:0 0 auto;background:#f0f7fe;color:#0b315a;border:1px solid #cce3f6;border-radius:999px;padding:5.5px 11px;' +
+      'font:600 12.5px/1.2 "Asap",Arial,sans-serif;cursor:pointer;white-space:nowrap;transition:all .15s ease}' +
+    '.lcb-chip:hover{background:#0b315a;color:#fff;border-color:#0b315a}' +
+
+    '.lcb-form{display:flex;align-items:center;gap:8px;padding:10px 12px 12px;background:#fff;border-top:1px solid #edf4fa;flex-shrink:0}' +
+    '.lcb-form input{flex:1;min-width:0;background:#f4f8fc;border:1.5px solid #d5e6f5;border-radius:999px;padding:9px 14px;' +
+      'font:500 13.8px "Asap",Arial,sans-serif;color:#173454;outline:none;transition:border-color .15s,background .15s}' +
+    '.lcb-form input:focus{background:#fff;border-color:#0875bc;box-shadow:0 0 0 3px rgba(8,117,188,.12)}' +
+    '.lcb-send{background:linear-gradient(135deg,#1C00CC 0%,#0875bc 100%);color:#fff;border:0;width:38px;height:38px;border-radius:50%;' +
+      'cursor:pointer;display:grid;place-items:center;flex-shrink:0;box-shadow:0 4px 12px rgba(28,0,204,.24);transition:transform .15s ease}' +
+    '.lcb-send:hover{transform:scale(1.06)}' +
+    '.lcb-send:active{transform:scale(.96)}' +
+
+    '@media (max-width:480px){' +
+      '#limes-cb-btn{right:12px;bottom:12px;padding:6px 14px 6px 6px;font-size:13px}' +
+      '#limes-cb-panel{right:10px;left:10px;bottom:10px;width:auto;max-width:none;height:78vh;max-height:calc(100vh - 20px);border-radius:18px}}';
 
   var style = document.createElement('style');
   style.textContent = css;
@@ -192,7 +238,7 @@
   panel.hidden = true;
 
   var quickItems = [
-    { label: 'Cú pháp Số báo danh', q: 'Cú pháp số báo danh' },
+    { label: 'Cú pháp SBD', q: 'Cú pháp số báo danh' },
     { label: LV_NUM === '4' ? 'Lỗi L4-E08 / Lệch SĐT' : 'Lỗi E08 / Hồ sơ', q: 'Bị báo lỗi E08 không tìm thấy hồ sơ' },
     { label: 'Lỗi E03 / Thành viên', q: 'Lỗi E03 chưa có trong danh sách thành viên' },
     { label: 'Mất mạng / Quay mãi', q: 'Mất mạng không kết nối được E01 E10' }
@@ -206,15 +252,25 @@
 
   panel.innerHTML =
     '<div class="lcb-head">' +
-      '<img src="' + LOGO_URL + '" alt="Logo LIMES">' +
-      '<div class="lcb-title"><b>Trợ lý Hệ thống thi LIMES</b><small>Hỗ trợ trực tuyến · ' + escHtml(LEVEL) + '</small></div>' +
-      '<button type="button" class="lcb-close" id="lcbClose" aria-label="Đóng">×</button>' +
+      '<div class="lcb-head-logo"><img src="' + LOGO_URL + '" alt="Logo LIMES"><i aria-hidden="true"></i></div>' +
+      '<div class="lcb-title">' +
+        '<b>Trợ lý Hệ thống thi LIMES</b>' +
+        '<small><span>Trực tuyến 24/7</span><span class="lcb-badge">' + escHtml(LEVEL) + '</span></small>' +
+      '</div>' +
+      '<button type="button" class="lcb-close" id="lcbClose" aria-label="Thu gọn hộp thoại" title="Đóng">' +
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>' +
+      '</button>' +
     '</div>' +
     '<div class="lcb-body" id="lcbBody" aria-live="polite"></div>' +
-    '<div class="lcb-quick" id="lcbQuick"></div>' +
+    '<div class="lcb-quick-wrap">' +
+      '<div class="lcb-quick-lbl">Câu hỏi nhanh (vuốt ngang)</div>' +
+      '<div class="lcb-quick" id="lcbQuick"></div>' +
+    '</div>' +
     '<form class="lcb-form" id="lcbForm">' +
-      '<input type="text" id="lcbInput" placeholder="Nhập câu hỏi (vd: lỗi E08, SBD, chứng nhận)..." autocomplete="off">' +
-      '<button type="submit">Gửi</button>' +
+      '<input type="text" id="lcbInput" placeholder="Nhập câu hỏi cần hỗ trợ..." autocomplete="off">' +
+      '<button type="submit" class="lcb-send" aria-label="Gửi tin nhắn" title="Gửi">' +
+        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>' +
+      '</button>' +
     '</form>';
 
   document.body.appendChild(btn);
@@ -227,18 +283,36 @@
   var closeEl = panel.querySelector('#lcbClose');
 
   function addMessage(sender, text, showZalo) {
-    var div = document.createElement('div');
-    div.className = 'lcb-msg ' + sender;
-    div.innerHTML = formatMsg(text) + (showZalo
+    var row = document.createElement('div');
+    row.className = 'lcb-row ' + sender;
+    var zaloHtml = showZalo
       ? '<br><a class="lcb-zalo-cta" href="' + ZALO_URL + '" target="_blank" rel="noopener">💬 Nhắn Zalo OA của Viện</a>'
-      : '');
-    bodyEl.appendChild(div);
+      : '';
+    var avatarHtml = sender === 'bot' ? '<img class="lcb-av" src="' + LOGO_URL + '" alt="">' : '';
+    row.innerHTML =
+      avatarHtml +
+      '<div class="lcb-col">' +
+        '<div class="lcb-msg">' + formatMsg(text) + zaloHtml + '</div>' +
+        '<span class="lcb-time">' + nowTime() + '</span>' +
+      '</div>';
+    bodyEl.appendChild(row);
     bodyEl.scrollTop = bodyEl.scrollHeight;
+  }
+
+  function showTyping() {
+    var row = document.createElement('div');
+    row.className = 'lcb-row bot';
+    row.innerHTML =
+      '<img class="lcb-av" src="' + LOGO_URL + '" alt="">' +
+      '<div class="lcb-col"><div class="lcb-msg"><div class="lcb-typing"><span></span><span></span><span></span></div></div></div>';
+    bodyEl.appendChild(row);
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+    return row;
   }
 
   addMessage(
     'bot',
-    'Xin chào Quý học viên đang làm bài **' + LEVEL + '**!\nTrợ lý LIMES có thể giải đáp nhanh cú pháp SBD, xử lý mã lỗi (E01, E03, E08, E10), nộp video hoặc kết nối trực tiếp Zalo OA của Viện.',
+    'Xin chào Quý học viên đang làm bài **' + LEVEL + '**!\nTrợ lý LIMES sẵn sàng hỗ trợ nhanh cú pháp SBD, xử lý mã lỗi (E01, E03, E08, E10), nộp video hoặc kết nối trực tiếp Zalo OA của Viện.',
     false
   );
 
@@ -256,9 +330,22 @@
     if (!clean) return;
     addMessage('user', clean, false);
     var res = getReply(clean);
+    var typingRow = showTyping();
     setTimeout(function () {
+      if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
       addMessage('bot', res.text, res.zalo);
-    }, 180);
+    }, 280);
+  }
+
+  function openChat() {
+    panel.hidden = false;
+    btn.hidden = true;
+    setTimeout(function () { inputEl.focus(); }, 60);
+  }
+
+  function closeChat() {
+    panel.hidden = true;
+    btn.hidden = false;
   }
 
   formEl.addEventListener('submit', function (e) {
@@ -268,12 +355,9 @@
     ask(v);
   });
 
-  btn.addEventListener('click', function () {
-    panel.hidden = !panel.hidden;
-    if (!panel.hidden) inputEl.focus();
-  });
-
-  closeEl.addEventListener('click', function () {
-    panel.hidden = true;
+  btn.addEventListener('click', openChat);
+  closeEl.addEventListener('click', closeChat);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !panel.hidden) closeChat();
   });
 })();
