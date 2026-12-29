@@ -234,6 +234,11 @@
           <div><label for="vPhone">Số điện thoại đã đăng ký thi</label><input id="vPhone" name="phone" type="tel" inputmode="tel" maxlength="20" placeholder="0912345678" autocomplete="tel"></div>
           <div><label for="vEmail">Email đã đăng ký thi</label><input id="vEmail" name="email" type="email" maxlength="160" placeholder="ten@example.com" autocomplete="email"></div>
         </div>
+        <div style="margin:10px 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+          <button id="btnCheckL4Status" class="secondary" type="button" style="width:auto;padding:9px 16px;font-size:13.5px;font-weight:700;border-color:#0284c7;color:#0369a1;background:#f0f9ff;">Kiểm tra trạng thái thi Level 4</button>
+          <span style="font-size:12.5px;color:#475569;">Bấm kiểm tra trước để xác nhận kết quả thi đạt của bạn đã được lưu.</span>
+        </div>
+        <div id="vStatusResult" hidden style="margin:0 0 14px;padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;font-weight:600;"></div>
         <label for="vCoach">Link video 1 phiên coach thực tế</label>
         <input id="vCoach" name="videoCoach" type="url" inputmode="url" maxlength="300" placeholder="https://youtu.be/..." autocomplete="off">
         <label for="vShare">Link video chia sẻ cảm nhận sau hành trình</label>
@@ -1141,6 +1146,48 @@
     el('openVideo').onclick=()=>openVideoPanel_();
     if(el('preOpenVideo'))el('preOpenVideo').onclick=()=>openVideoPanel_(entryValue('prePhone'),entryValue('preEmail'));
     el('closeVideo').onclick=()=>{show('intro');el('intro').scrollIntoView({block:'start'});};
+    if(el('btnCheckL4Status')){
+      el('btnCheckL4Status').onclick=async()=>{
+        const ph=entryValue('vPhone').replace(/\D/g,''),em=entryValue('vEmail').trim().toLowerCase();
+        const box=el('vStatusResult'),btn=el('btnCheckL4Status');
+        box.hidden=false;
+        if(!ph&&!em){
+          box.style.background='#fef2f2';box.style.border='1.5px solid #fca5a5';box.style.color='#991b1b';
+          box.textContent='Vui lòng nhập Số điện thoại hoặc Email đã dùng khi thi Level 4 trước khi kiểm tra.';
+          el('vPhone').focus();return;
+        }
+        btn.disabled=true;btn.textContent='Đang kiểm tra trạng thái thi…';
+        box.style.background='#f0f9ff';box.style.border='1.5px solid #7dd3fc';box.style.color='#075985';
+        box.textContent='Đang tra cứu kết quả thi Level 4 của Quý học viên…';
+        try{
+          const resp=await fetch('https://limes-autoheal-z573zhtvaq-as.a.run.app/api/level4/status',{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({phone:ph,email:em})
+          });
+          const d=await resp.json();
+          if(!resp.ok||!d.ok) throw new Error((d&&d.error)||'Chưa kết nối được máy chủ tra cứu.');
+          if(d.found){
+            if(d.registeredPhone&&!el('vPhone').value)el('vPhone').value=d.registeredPhone;
+            if(d.registeredEmail&&!el('vEmail').value)el('vEmail').value=d.registeredEmail;
+            if(d.videoStatus==='ĐÃ NỘP ĐỦ'){
+              box.style.background='#eff6ff';box.style.border='1.5px solid #93c5fd';box.style.color='#1e40af';
+              box.textContent='✓ ĐÃ THI ĐẠT LEVEL 4'+(d.score?' ('+d.score+')':'')+' · Học viên: '+d.name+' · Trạng thái: ĐÃ NỘP ĐỦ 2 LINK VIDEO'+(d.submittedAt?' lúc '+d.submittedAt:'')+'. Hồ sơ đang chờ BTC xét chuyên cần và gửi chứng nhận qua email.';
+            }else{
+              box.style.background='#ecfdf5';box.style.border='1.5px solid #6ee7b7';box.style.color='#065f46';
+              box.textContent='✓ ĐÃ LƯU KẾT QUẢ THI ĐẠT LEVEL 4'+(d.score?' ('+d.score+')':'')+' · Học viên: '+d.name+(d.passedAt?' · Thi đạt lúc: '+d.passedAt:'')+' · Trạng thái: CHỜ VIDEO. Quý học viên vui lòng dán đủ 2 link YouTube bên dưới và bấm "Nộp link video".';
+            }
+          }else{
+            box.style.background='#fffbeb';box.style.border='1.5px solid #fcd34d';box.style.color='#92400e';
+            box.textContent='Chưa tìm thấy kết quả thi đạt Level 4 khớp SĐT/Email này. Vui lòng kiểm tra lại đúng SĐT & Email đã dùng lúc thi, hoặc bấm "Quay lại" để làm bài thi.';
+          }
+        }catch(err){
+          box.style.background='#fef2f2';box.style.border='1.5px solid #fca5a5';box.style.color='#991b1b';
+          box.textContent='Chưa tra cứu được trạng thái lúc này ('+(err&&err.message?err.message:'mạng bận')+'). Quý học viên vẫn có thể dán 2 link YouTube và bấm "Nộp link video" bình thường.';
+        }finally{
+          btn.disabled=false;btn.textContent='Kiểm tra trạng thái thi Level 4';
+        }
+      };
+    }
     if(location.hash==='#video'||/[?&]mode=video\b/i.test(location.search))openVideoPanel_();
     el('videoForm').onsubmit=async e=>{
       e.preventDefault();if(!validateFields_(videoFieldIds,'videoMessage'))return;
