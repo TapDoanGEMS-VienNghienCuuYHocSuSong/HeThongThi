@@ -224,7 +224,7 @@
         <div class="intro-actions">
           <p id="introStatus" class="intro-status" aria-live="polite"></p>
           <button class="primary" id="begin" type="button">Bắt đầu làm bài</button>
-          <button class="intro-link" id="openVideo" type="button">Đã thi đạt? Nộp link video bổ sung</button>
+          <button class="primary" id="openVideo" type="button" style="margin-top:10px;background:linear-gradient(135deg,#059669,#0d9488);border-color:#047857;box-shadow:0 4px 12px rgba(5,150,105,.25);">Đã thi đạt? Nộp 2 link video bổ sung (Không cần thi lại)</button>
         </div>
       </div>
     </section>
@@ -246,6 +246,10 @@
     </section>
     <section id="beforeExam" class="card intake hidden" aria-labelledby="preTitle">
     <div class="dialog-head"><img id="preLogo" class="dialog-logo" alt="Logo Viện Nghiên cứu Y học Sự Sống"><h2 id="preTitle">Thông tin học viên trước khi thi</h2></div>
+    <div style="margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+      <span style="font-size:14px;font-weight:700;color:#065f46;">Quý học viên đã thi đạt Level 4 và quay lại nộp 2 link video? Không cần làm lại bài thi!</span>
+      <button type="button" id="preOpenVideo" class="primary" style="width:auto;padding:8px 16px;font-size:13px;background:linear-gradient(135deg,#059669,#0d9488);border-color:#047857;">Nộp 2 link video bổ sung ngay</button>
+    </div>
     <p class="muted">Nhập số báo danh, họ tên, email và số điện thoại đã đăng ký thành viên Viện. Hệ thống đối chiếu với danh sách thành viên chính thức trước khi bắt đầu bài thi.</p>
     <form id="preForm">
       <div class="form-grid">
@@ -1129,10 +1133,17 @@
       // Chỉ báo lỗi khi rời ô đã có chữ: tránh đẩy nút Nộp xuống làm hụt cú bấm.
       f.addEventListener('blur',()=>{if(entryValue(id)){touchedFields.add(id);paintField_(id);}});});
     el('videoForm').noValidate=true;
-    el('openVideo').onclick=()=>{show('videoPanel');el('videoMessage').textContent='';
+    function openVideoPanel_(prefillPhone, prefillEmail){
+      show('videoPanel');el('videoMessage').textContent='';
+      if(prefillPhone)el('vPhone').value=prefillPhone;
+      if(prefillEmail)el('vEmail').value=prefillEmail;
       try{const c=JSON.parse(localStorage.getItem('limes_l4_contact')||'null');if(c){if(!el('vPhone').value)el('vPhone').value=c.phone||'';if(!el('vEmail').value)el('vEmail').value=c.email||'';}}catch(_){}
-      el('videoPanel').scrollIntoView({block:'start'});(el('vPhone').value?el('vCoach'):el('vPhone')).focus();};
+      el('videoPanel').scrollIntoView({block:'start'});(el('vPhone').value?el('vCoach'):el('vPhone')).focus();
+    }
+    el('openVideo').onclick=()=>openVideoPanel_();
+    if(el('preOpenVideo'))el('preOpenVideo').onclick=()=>openVideoPanel_(entryValue('prePhone'),entryValue('preEmail'));
     el('closeVideo').onclick=()=>{show('intro');el('intro').scrollIntoView({block:'start'});};
+    if(location.hash==='#video'||/[?&]mode=video\b/i.test(location.search))openVideoPanel_();
     el('videoForm').onsubmit=async e=>{
       e.preventDefault();if(!validateFields_(videoFieldIds,'videoMessage'))return;
       const b=el('sendVideo');b.disabled=true;el('videoMessage').textContent='Đang gửi…';
