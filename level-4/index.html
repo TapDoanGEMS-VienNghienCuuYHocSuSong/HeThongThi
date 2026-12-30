@@ -410,6 +410,8 @@
       });
     }
     const L4_CLOUDRUN_BASE = 'https://limes-autoheal-z573zhtvaq-as.a.run.app';
+    let l4ExamToken_ = '';
+    let l4PassToken_ = '';
     async function callCloudRunL4_(path, payload) {
       const resp = await fetch(L4_CLOUDRUN_BASE + path, {
         method: 'POST',
@@ -420,12 +422,15 @@
       if (!resp.ok || !data || !data.ok) {
         throw new Error((data && data.error) || 'Hệ thống Cloud Run chưa xử lý được yêu cầu.');
       }
-      return data.data !== undefined ? data.data : data;
+      const out = data.data !== undefined ? data.data : data;
+      if (out && out.examToken) l4ExamToken_ = out.examToken;
+      if (out && out.passToken) l4PassToken_ = out.passToken;
+      return out;
     }
     function call(fn,...args){
-      if(fn==='batDauBaiThi')return callCloudRunL4_('/api/level4/exam',{action:'start',session:sessionKey,profile:args[0]});
-      if(fn==='chamBai')return callCloudRunL4_('/api/level4/exam',{action:'finish',session:sessionKey,answers:args[0],profile:args[1]});
-      if(fn==='dangKyNhanChungNhan')return callCloudRunL4_('/api/level4/exam',{action:'register',session:sessionKey,form:args[0]});
+      if(fn==='batDauBaiThi')return callCloudRunL4_('/api/level4/exam',{action:'start',session:sessionKey,profile:args[0]}).catch(err=>{if(/L4-E03|Số điện thoại|Email/.test(String(err&&err.message||'')))throw err;return submitToScript('start',{profile:args[0]});});
+      if(fn==='chamBai')return callCloudRunL4_('/api/level4/exam',{action:'finish',session:sessionKey,examToken:l4ExamToken_,answers:args[0],profile:args[1]});
+      if(fn==='dangKyNhanChungNhan')return callCloudRunL4_('/api/level4/exam',{action:'register',session:sessionKey,passToken:l4PassToken_,form:args[0]});
       if(fn==='nopVideoBoSung')return callCloudRunL4_('/api/level4/submit-video',args[0]||{});
       return Promise.reject(new Error('Chức năng không được hỗ trợ.'));
     }
