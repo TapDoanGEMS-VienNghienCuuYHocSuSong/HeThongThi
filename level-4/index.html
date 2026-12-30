@@ -409,11 +409,24 @@
           .catch(()=>{clearTimeout(fetchTimer);legacy();});
       });
     }
+    const L4_CLOUDRUN_BASE = 'https://limes-autoheal-z573zhtvaq-as.a.run.app';
+    async function callCloudRunL4_(path, payload) {
+      const resp = await fetch(L4_CLOUDRUN_BASE + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data || !data.ok) {
+        throw new Error((data && data.error) || 'Hệ thống Cloud Run chưa xử lý được yêu cầu.');
+      }
+      return data.data !== undefined ? data.data : data;
+    }
     function call(fn,...args){
-      if(fn==='batDauBaiThi')return submitToScript('start',{profile:args[0]});
-      if(fn==='chamBai')return submitToScript('finish',{answers:args[0],profile:args[1]});
-      if(fn==='dangKyNhanChungNhan')return submitToScript('register',{profile:args[0]});
-      if(fn==='nopVideoBoSung')return submitToScript('video',{profile:args[0]});
+      if(fn==='batDauBaiThi')return callCloudRunL4_('/api/level4/exam',{action:'start',session:sessionKey,profile:args[0]});
+      if(fn==='chamBai')return callCloudRunL4_('/api/level4/exam',{action:'finish',session:sessionKey,answers:args[0],profile:args[1]});
+      if(fn==='dangKyNhanChungNhan')return callCloudRunL4_('/api/level4/exam',{action:'register',session:sessionKey,form:args[0]});
+      if(fn==='nopVideoBoSung')return callCloudRunL4_('/api/level4/submit-video',args[0]||{});
       return Promise.reject(new Error('Chức năng không được hỗ trợ.'));
     }
 
@@ -623,20 +636,9 @@
       for(let i=0;;i++){try{return await checkConnection_();}catch(err){if(i>=2||(typeof navigator!=='undefined'&&navigator.onLine===false))throw err;await new Promise(r=>setTimeout(r,2000*(i+1)));}}
     }
     function checkConnection_(){
-      if(healthJob)return healthJob.promise;
-      if(!scriptUrlReady)return Promise.reject(new Error('Chưa cấu hình đúng SCRIPT_URL.'));
-      let resolve,reject;
-      const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});
-      const script=document.createElement('script');
-      const job={promise,script,resolve,reject,timer:null};healthJob=job;
-      function fail(detail){if(healthJob!==job)return;healthJob=null;clearTimeout(job.timer);script.remove();reject(new Error(detail));}
-      job.timer=setTimeout(()=>fail('Không nhận được phản hồi kiểm tra kết nối sau 20 giây.'),20000);
-      script.onerror=()=>fail('Không tải được phản hồi Web App. Kiểm tra đường dẫn /exec và quyền truy cập.');
-      // v2.8.1: tải xong mà không gọi LIMES_HEALTH_CALLBACK → máy chủ trả về trang đăng nhập/trang lỗi, báo ngay.
-      script.onload=()=>setTimeout(()=>fail('[NO_CALLBACK] Đường link máy chủ không trả về hệ thống thi (thường do Web App chưa đặt quyền truy cập "Bất kỳ ai", hoặc đường link /exec đã cũ/sai).'),2000);
-      const healthUrl=SCRIPT_URL+'?action=health&v='+Date.now();
-      limesFetchJsonp_(healthUrl,'LIMES_HEALTH_CALLBACK').catch(()=>{if(healthJob===job){script.src=healthUrl;document.body.append(script);}});
-      return promise;
+      return fetch(L4_CLOUDRUN_BASE+'/health',{cache:'no-store'})
+        .then(r=>r.json())
+        .then(d=>{if(!d||!d.ok)throw new Error('Máy chủ Cloud Run đang khởi động lại.');return d;});
     }
     window.LIMES_HEALTH_CALLBACK=function(data){
       const job=healthJob;if(!job)return;
